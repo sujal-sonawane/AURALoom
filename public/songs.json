@@ -1,0 +1,107 @@
+[
+  {
+    "id": "song-01",
+    "title": "Neon Horizon",
+    "artist": "Mina Vance",
+    "genre": "Synthwave",
+    "duration": 224
+  },
+  {
+    "id": "song-02",
+    "title": "Midnight Overpass",
+    "artist": "Kairo & The Grid",
+    "genre": "Synthwave",
+    "duration": 258
+  },
+  {
+    "id": "song-03",
+    "title": "Chrome Echoes",
+    "artist": "Velvet Telemetry",
+    "genre": "Synthwave",
+    "duration": 196
+  },
+  {
+    "id": "song-04",
+    "title": "Paper Lanterns",
+    "artist": "Clara Bennett",
+    "genre": "Indie Pop",
+    "duration": 205
+  },
+  {
+    "id": "song-05",
+    "title": "Sunday Rooftop",
+    "artist": "The Harbor Lights",
+    "genre": "Indie Pop",
+    "duration": 231
+  },
+  {
+    "id": "song-06",
+    "title": "Coastline Polaroid",
+    "artist": "June & Mercer",
+    "genre": "Indie Pop",
+    "duration": 189
+  },
+  {
+    "id": "song-07",
+    "title": "Rain on Windowpane",
+    "artist": "Nori Beats",
+    "genre": "Lo-Fi",
+    "duration": 164
+  },
+  {
+    "id": "song-08",
+    "title": "Warm Vinyl Study",
+    "artist": "Koda Tape",
+    "genre": "Lo-Fi",
+    "duration": 178
+  },
+  {
+    "id": "song-09",
+    "title": "4 AM Matcha",
+    "artist": "Sora Drift",
+    "genre": "Lo-Fi",
+    "duration": 152
+  },
+  {
+    "id": "song-10",
+    "title": "Pulse Vector",
+    "artist": "Arden Sol",
+    "genre": "Electronic",
+    "duration": 274
+  },
+  {
+    "id": "song-11",
+    "title": "Glass Frequency",
+    "artist": "Static Bloom",
+    "genre": "Electronic",
+    "duration": 246
+  },
+  {
+    "id": "song-12",
+    "title": "Subzero Arcade",
+    "artist": "Darius K",
+    "genre": "Electronic",
+    "duration": 292
+  },
+  {
+    "id": "song-13",
+    "title": "Blue Note Express",
+    "artist": "Marcus Thorne Quartet",
+    "genre": "Jazz",
+    "duration": 312
+  },
+  {
+    "id": "song-14",
+    "title": "Velvet Espresso",
+    "artist": "Elena Sato Trio",
+    "genre": "Jazz",
+    "duration": 265
+  },
+  {
+    "id": "song-15",
+    "title": "Brass & Rain",
+    "artist": "Julian Cole Ensemble",
+    "genre": "Jazz",
+    "duration": 284
+  }
+]
