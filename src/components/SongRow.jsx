@@ -41,7 +41,7 @@ export function SongRow({
     >
       {showDragHandle && (
         <span
-          className="hidden sm:inline-flex shrink-0 cursor-grab active:cursor-grabbing text-slate-500 hover:text-slate-300"
+          className="hidden md:inline-flex shrink-0 cursor-grab active:cursor-grabbing text-slate-500 hover:text-slate-300"
           title="Drag to reorder"
           aria-hidden="true"
         >
@@ -74,7 +74,7 @@ export function SongRow({
       </button>
 
       {showTrackNumber && typeof index === 'number' && (
-        <span className="hidden w-5 shrink-0 text-right font-mono text-xs text-slate-500 tabular-nums sm:inline-block">
+        <span className="hidden w-5 shrink-0 text-right font-mono text-xs text-slate-500 tabular-nums md:inline-block">
           {index + 1}
         </span>
       )}
