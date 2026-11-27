@@ -33,7 +33,12 @@ export function ListenView() {
   const selectIds = selects.map((song) => song.id)
 
   const browseGenres = genres.filter((genre) => genre !== 'All genres')
-  const isFeaturedActive = Boolean(featuredSong && currentSongId === featuredSong.id)
+  const isFeaturedActive = Boolean(
+    featuredSong &&
+      currentSongId === featuredSong.id &&
+      queueSource.type === 'library' &&
+      queueSource.label === 'Catalogue',
+  )
 
   return (
     <div className="space-y-12">

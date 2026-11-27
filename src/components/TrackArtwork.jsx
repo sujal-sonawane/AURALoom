@@ -42,9 +42,10 @@ export function TrackArtwork({ song, size = 'sm', className = '', alt }) {
 
 /**
  * Builds a 2x2 cover collage from the first four tracks in a playlist.
- * Updates live whenever songs are added, removed, or reordered.
+ * Includes per-cell fallback handling if any cover image fails to load.
  */
 export function PlaylistCollage({ songs = [], size = 'square', className = '' }) {
+  const [failedSources, setFailedSources] = useState({})
   const sizeClass = SIZE_CLASSES[size] || SIZE_CLASSES.square
   const coverSongs = songs.slice(0, 4)
 
@@ -79,14 +80,21 @@ export function PlaylistCollage({ songs = [], size = 'square', className = '' })
     >
       {Array.from({ length: 4 }).map((_, index) => {
         const track = coverSongs[index]
-        if (!track || !track.coverArt) {
+        const src = track?.coverArt
+        const canRenderImage = Boolean(src) && !failedSources[src]
+
+        if (!canRenderImage) {
           return (
             <div
-              key={`empty-cell-${index}`}
-              className="flex items-center justify-center bg-surface"
+              key={`fallback-cell-${track?.id || 'empty'}-${index}`}
+              className="flex items-center justify-center bg-surface text-muted"
               aria-hidden="true"
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-bone/15" />
+              {track ? (
+                <Disc3 className="h-1/3 w-1/3 opacity-70" />
+              ) : (
+                <span className="h-1.5 w-1.5 rounded-full bg-bone/15" />
+              )}
             </div>
           )
         }
@@ -94,9 +102,10 @@ export function PlaylistCollage({ songs = [], size = 'square', className = '' })
         return (
           <img
             key={`${track.id}-${index}`}
-            src={track.coverArt}
+            src={src}
             alt=""
             loading="lazy"
+            onError={() => setFailedSources((prev) => ({ ...prev, [src]: true }))}
             className="h-full w-full object-cover"
           />
         )

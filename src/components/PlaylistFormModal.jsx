@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { validatePlaylistName } from '../utils/playlistUtils'
+import { MAX_PLAYLIST_NAME_LENGTH, validatePlaylistName } from '../utils/playlistUtils'
 import { Button } from './Button'
 import { Input } from './Input'
 import { Modal } from './Modal'
@@ -62,7 +62,7 @@ function PlaylistFormBody({
           setError('')
         }}
         error={error}
-        maxLength={60}
+        maxLength={MAX_PLAYLIST_NAME_LENGTH}
       />
     </form>
   )

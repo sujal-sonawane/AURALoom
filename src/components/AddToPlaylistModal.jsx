@@ -1,7 +1,12 @@
 import { useState } from 'react'
 import { Check, ListMusic, Plus } from 'lucide-react'
 import { formatSongDuration } from '../utils/formatDuration'
-import { getPlaylistStats, hasSongInPlaylist, validatePlaylistName } from '../utils/playlistUtils'
+import {
+  MAX_PLAYLIST_NAME_LENGTH,
+  getPlaylistStats,
+  hasSongInPlaylist,
+  validatePlaylistName,
+} from '../utils/playlistUtils'
 import { Button } from './Button'
 import { Input } from './Input'
 import { Modal } from './Modal'
@@ -105,7 +110,7 @@ function AddToPlaylistBody({
               if (error) setError('')
             }}
             error={error}
-            maxLength={60}
+            maxLength={MAX_PLAYLIST_NAME_LENGTH}
           />
           <Button type="submit" variant="primary" size="md" className="mt-[22px]">
             <Plus className="h-4 w-4" aria-hidden="true" />

@@ -142,6 +142,7 @@ export function PlaylistDetailView() {
                 song={song}
                 index={index}
                 showTrackNumber
+                wrapActionsOnMobile
                 isActiveTrack={currentSongId === song.id}
                 isPlaying={
                   isPlaying &&

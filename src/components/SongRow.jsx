@@ -14,10 +14,13 @@ export function SongRow({
   isPlaying = false,
   onPlay,
   actions,
+  wrapActionsOnMobile = false,
 }) {
   return (
     <div
-      className={`group flex items-center gap-2.5 px-2 py-2.5 transition-colors min-w-0 sm:gap-3.5 sm:px-3 ${
+      className={`group flex ${
+        wrapActionsOnMobile ? 'flex-wrap sm:flex-nowrap' : ''
+      } items-center gap-2.5 px-2 py-2.5 transition-colors min-w-0 sm:gap-3.5 sm:px-3 ${
         isActiveTrack ? 'bg-surface' : 'hover:bg-surface/65'
       }`}
     >
@@ -59,7 +62,11 @@ export function SongRow({
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+      <div
+        className={`flex shrink-0 items-center gap-1.5 sm:gap-2.5 ${
+          wrapActionsOnMobile ? 'ml-auto' : ''
+        }`}
+      >
         <span className="font-mono text-xs text-muted tabular-nums">
           {formatSongDuration(song.duration)}
         </span>
@@ -79,8 +86,14 @@ export function SongRow({
           )}
         </Button>
 
-        {actions}
+        {!wrapActionsOnMobile && actions}
       </div>
+
+      {wrapActionsOnMobile && actions && (
+        <div className="flex w-full items-center justify-end gap-1 pt-1 sm:w-auto sm:pt-0">
+          {actions}
+        </div>
+      )}
     </div>
   )
 }
