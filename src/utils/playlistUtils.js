@@ -1,15 +1,14 @@
 const MAX_PLAYLIST_NAME_LENGTH = 50
 
-function generateId() {
+export function generatePlaylistId() {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID()
+    return `pl_${crypto.randomUUID()}`
   }
-  return `pl-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+  return `pl_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
 }
 
 /**
- * Validate a playlist name: required, length-bounded, and case-insensitively unique.
- * Returns an error message string, or an empty string if valid.
+ * Validate a playlist name: required after trimming, bounded, and case-insensitively unique.
  */
 export function validatePlaylistName(rawName, existingPlaylists, excludePlaylistId = null) {
   const trimmed = String(rawName ?? '').trim()
@@ -36,21 +35,41 @@ export function validatePlaylistName(rawName, existingPlaylists, excludePlaylist
 }
 
 /**
- * Build a new playlist entity.
+ * Check whether a song ID is already inside a playlist.
  */
-export function createPlaylist(name, initialSongIds = []) {
+export function hasSongInPlaylist(playlist, songId) {
+  return Boolean(playlist && songId && playlist.songIds.includes(songId))
+}
+
+/**
+ * Create an immutable playlist record with ISO-8601 timestamps.
+ */
+export function createPlaylistRecord(name, initialSongIds = []) {
+  const now = new Date().toISOString()
   return {
-    id: generateId(),
+    id: generatePlaylistId(),
     name: name.trim(),
-    songIds: Array.from(new Set(initialSongIds)),
-    createdAt: Date.now(),
+    songIds: Array.from(new Set(initialSongIds.filter((id) => typeof id === 'string'))),
+    createdAt: now,
+    updatedAt: now,
   }
 }
 
 /**
- * Add a song ID to a playlist without allowing duplicates.
+ * Rename a playlist immutably while keeping its songs intact.
  */
-export function addSongToPlaylist(playlist, songId) {
+export function renamePlaylistRecord(playlist, nextName) {
+  return {
+    ...playlist,
+    name: nextName.trim(),
+    updatedAt: new Date().toISOString(),
+  }
+}
+
+/**
+ * Add a song ID to a playlist without duplicates.
+ */
+export function addSongToPlaylistRecord(playlist, songId) {
   if (!playlist || !songId || playlist.songIds.includes(songId)) {
     return playlist
   }
@@ -58,13 +77,14 @@ export function addSongToPlaylist(playlist, songId) {
   return {
     ...playlist,
     songIds: [...playlist.songIds, songId],
+    updatedAt: new Date().toISOString(),
   }
 }
 
 /**
- * Remove a song ID from a playlist.
+ * Remove a song ID from a playlist immutably.
  */
-export function removeSongFromPlaylist(playlist, songId) {
+export function removeSongFromPlaylistRecord(playlist, songId) {
   if (!playlist || !songId) {
     return playlist
   }
@@ -72,13 +92,14 @@ export function removeSongFromPlaylist(playlist, songId) {
   return {
     ...playlist,
     songIds: playlist.songIds.filter((id) => id !== songId),
+    updatedAt: new Date().toISOString(),
   }
 }
 
 /**
- * Move a song inside a playlist from one index to another.
+ * Reorder a song within a playlist immutably and refresh updatedAt.
  */
-export function reorderPlaylistSongs(playlist, fromIndex, toIndex) {
+export function reorderPlaylistSongsRecord(playlist, fromIndex, toIndex) {
   if (!playlist) return playlist
 
   const total = playlist.songIds.length
@@ -92,52 +113,61 @@ export function reorderPlaylistSongs(playlist, fromIndex, toIndex) {
     return playlist
   }
 
-  const updated = [...playlist.songIds]
-  const [moved] = updated.splice(fromIndex, 1)
-  updated.splice(toIndex, 0, moved)
+  const nextSongIds = [...playlist.songIds]
+  const [moved] = nextSongIds.splice(fromIndex, 1)
+  nextSongIds.splice(toIndex, 0, moved)
 
   return {
     ...playlist,
-    songIds: updated,
+    songIds: nextSongIds,
+    updatedAt: new Date().toISOString(),
   }
 }
 
 /**
- * Resolve a playlist's ordered song objects, count, and total duration in seconds.
+ * Resolve playlist tracks, song count, and total duration from the loaded catalogue.
  */
-export function getPlaylistDetails(playlist, songsById) {
+export function getPlaylistStats(playlist, songsOrMap) {
   if (!playlist) {
     return { songs: [], songCount: 0, totalSeconds: 0 }
   }
 
-  const songs = playlist.songIds.map((id) => songsById[id]).filter(Boolean)
-  const totalSeconds = songs.reduce((sum, song) => sum + (song.duration || 0), 0)
+  const songsById = Array.isArray(songsOrMap)
+    ? songsOrMap.reduce((acc, song) => {
+        acc[song.id] = song
+        return acc
+      }, {})
+    : songsOrMap || {}
+
+  const resolvedSongs = playlist.songIds.map((id) => songsById[id]).filter(Boolean)
+  const totalSeconds = resolvedSongs.reduce((sum, song) => sum + (song.duration || 0), 0)
 
   return {
-    songs,
-    songCount: songs.length,
+    songs: resolvedSongs,
+    songCount: resolvedSongs.length,
     totalSeconds,
   }
 }
 
 /**
- * Extract unique sorted genres prefixed with "All".
+ * Extract unique sorted genres prefixed with "All genres".
  */
 export function extractGenres(songs) {
   const unique = Array.from(new Set(songs.map((song) => song.genre).filter(Boolean))).sort((a, b) =>
     a.localeCompare(b),
   )
-  return ['All', ...unique]
+  return ['All genres', ...unique]
 }
 
 /**
- * Filter songs by search query (title, artist, genre) and selected genre.
+ * Filter songs by search term (title, artist, genre) and selected genre.
  */
 export function filterSongs(songs, searchQuery, selectedGenre) {
   const query = String(searchQuery ?? '').trim().toLowerCase()
 
   return songs.filter((song) => {
-    const matchesGenre = !selectedGenre || selectedGenre === 'All' || song.genre === selectedGenre
+    const matchesGenre =
+      !selectedGenre || selectedGenre === 'All genres' || song.genre === selectedGenre
     if (!matchesGenre) return false
 
     if (!query) return true
