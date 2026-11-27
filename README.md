@@ -1,6 +1,6 @@
-# PulseDeck — Music Playlist Manager
+# Kadence — Music & Playlist Studio
 
-A responsive Music Playlist Manager web application built with **React**, **Tailwind CSS**, **Axios**, and **`localStorage`** persistence.
+A Spotify-inspired Music Playlist Manager web application built with **React**, **Tailwind CSS**, **Axios**, and **`localStorage`** persistence, featuring custom brand styling, dynamic cover artwork, and playlist mosaics.
 
 ## Features
 
@@ -56,14 +56,15 @@ src/
       PlaylistFormModal.jsx  # Create / rename playlist modal with validation
       DeletePlaylistModal.jsx# Delete confirmation modal
       AddToPlaylistModal.jsx # Pick any playlist or quick-create with a song
-    PlaylistCard.jsx         # Reusable playlist card with summary and actions
+    PlaylistCard.jsx         # Spotify-style playlist row with cover mosaic & actions
     PlaylistPanel.jsx        # Responsive playlists sidebar / mobile strip
-    PlaylistDetail.jsx       # Active playlist header, summary, and reorderable tracks
-    SongRow.jsx              # Shared song row used in both Library & PlaylistDetail
+    PlaylistDetail.jsx       # Gradient hero banner, cover mosaic, and tracklist table
+    SongRow.jsx              # Shared borderless track row used in Library & PlaylistDetail
     SongLibrary.jsx          # Search, genre chips, loading/error/no-results, catalog
-    PlayerBar.jsx            # Persistent bottom Now Playing bar
+    TrackArtwork.jsx         # Deterministic track art & 2x2 playlist mosaic covers
+    PlayerBar.jsx            # Persistent bottom 3-zone Now Playing bar
   constants/
-    genres.js                # Genre badge styles
+    genres.js                # Genre tonal badge styles
   hooks/
     useSongs.js              # Axios catalog fetching, loading/error/retry
     usePlaylists.js          # Playlist state & localStorage synchronization
@@ -71,6 +72,7 @@ src/
   services/
     songsApi.js              # Axios API helper for /songs.json
   utils/
+    artwork.js               # Deterministic track cover palettes & hero gradients
     formatters.js            # mm:ss and "X songs · Y min" formatters
     playlistUtils.js         # Validation, filtering, stats, and pure list helpers
     storage.js               # Safe localStorage read/write helpers
