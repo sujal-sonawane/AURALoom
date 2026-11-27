@@ -8,10 +8,46 @@ import { PLAYLISTS_STORAGE_KEY } from '../utils/playlistUtils'
 vi.mock('axios')
 
 const MOCK_SONGS = [
-  { id: 's01', title: 'Afterglow Avenue', artist: 'Mira Sol', genre: 'Indie Pop', duration: 214 },
-  { id: 's02', title: 'Neon Monsoon', artist: 'The Paper Satellites', genre: 'Electronic', duration: 188 },
-  { id: 's09', title: 'Velvet Transit', artist: 'Sora Fields', genre: 'Jazz', duration: 248 },
-  { id: 's10', title: 'Midnight Postcard', artist: 'Luma Coast', genre: 'Lo-fi', duration: 162 },
+  {
+    id: 's01',
+    title: 'Afterglow Avenue',
+    artist: 'Mira Sol',
+    genre: 'Indie Pop',
+    duration: 214,
+    coverArt: '/artwork/s01.jpg',
+  },
+  {
+    id: 's02',
+    title: 'Neon Monsoon',
+    artist: 'The Paper Satellites',
+    genre: 'Electronic',
+    duration: 188,
+    coverArt: '/artwork/s02.jpg',
+  },
+  {
+    id: 's03',
+    title: 'Blue Hour Taxi',
+    artist: 'Kairo Vale',
+    genre: 'Synthwave',
+    duration: 241,
+    coverArt: '/artwork/s03.jpg',
+  },
+  {
+    id: 's09',
+    title: 'Velvet Transit',
+    artist: 'Sora Fields',
+    genre: 'Jazz',
+    duration: 248,
+    coverArt: '/artwork/s09.jpg',
+  },
+  {
+    id: 's10',
+    title: 'Midnight Postcard',
+    artist: 'Luma Coast',
+    genre: 'Lo-fi',
+    duration: 162,
+    coverArt: '/artwork/s10.jpg',
+  },
 ]
 
 describe('AURALoom Music Playlist Manager', () => {
@@ -22,7 +58,7 @@ describe('AURALoom Music Playlist Manager', () => {
     axios.get.mockResolvedValue({ data: MOCK_SONGS })
   })
 
-  it('loads songs from /songs.json via Axios with loading and retry states', async () => {
+  it('loads songs from /songs.json via Axios with loading, coverArt, and retry states', async () => {
     const user = userEvent.setup()
     axios.get.mockRejectedValueOnce(new Error('Network offline'))
 
@@ -38,13 +74,16 @@ describe('AURALoom Music Playlist Manager', () => {
     )
 
     await user.click(screen.getByRole('button', { name: 'Retry' }))
-    expect(screen.getByRole('status', { name: /loading tracks/i })).toBeInTheDocument()
+    expect(screen.getByRole('status', { name: /loading/i })).toBeInTheDocument()
 
     resolveRetry({ data: MOCK_SONGS })
 
     expect(await screen.findByText('Afterglow Avenue')).toBeInTheDocument()
     expect(axios.get).toHaveBeenCalledWith('/songs.json')
-    expect(screen.getByText('03:34')).toBeInTheDocument()
+    expect(screen.getByAltText('Blue Hour Taxi cover art')).toHaveAttribute(
+      'src',
+      '/artwork/s03.jpg',
+    )
   })
 
   it('recovers gracefully when localStorage contains malformed JSON', async () => {
@@ -55,8 +94,8 @@ describe('AURALoom Music Playlist Manager', () => {
 
     const user = userEvent.setup()
     const sidebar = screen.getByRole('complementary', { name: 'Primary navigation' })
-    await user.click(within(sidebar).getByRole('button', { name: /your playlists/i }))
-    expect(screen.getByText('Make room for a new mood.')).toBeInTheDocument()
+    await user.click(within(sidebar).getByRole('button', { name: 'Playlists' }))
+    expect(screen.getByText('No playlists yet')).toBeInTheDocument()
   })
 
   it('searches by title/artist/genre, combines with genre filter, and resets no-results state', async () => {
@@ -65,142 +104,143 @@ describe('AURALoom Music Playlist Manager', () => {
     await screen.findByText('Afterglow Avenue')
 
     const sidebar = screen.getByRole('complementary', { name: 'Primary navigation' })
-    await user.click(within(sidebar).getByRole('button', { name: /song library/i }))
+    await user.click(within(sidebar).getByRole('button', { name: 'Catalogue' }))
 
-    const searchInput = screen.getByLabelText('Search songs')
+    const main = screen.getByRole('main')
+    const searchInput = within(main).getByLabelText('Search songs')
     await user.type(searchInput, 'Sora Fields')
-    expect(screen.getByText('Velvet Transit')).toBeInTheDocument()
-    expect(screen.queryByText('Neon Monsoon')).not.toBeInTheDocument()
+    expect(within(main).getByText('Velvet Transit')).toBeInTheDocument()
+    expect(within(main).queryByText('Neon Monsoon')).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Electronic' }))
-    expect(screen.getByText('Nothing in this frequency yet.')).toBeInTheDocument()
+    await user.click(within(main).getByRole('button', { name: 'Electronic' }))
+    expect(within(main).getByText('No tracks match your filters')).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Reset filters' }))
-    expect(screen.getByText('Neon Monsoon')).toBeInTheDocument()
+    await user.click(within(main).getByRole('button', { name: 'Reset filters' }))
+    expect(within(main).getByText('Neon Monsoon')).toBeInTheDocument()
   })
 
-  it('handles full playlist CRUD, duplicate prevention, move up/down, and localStorage persistence', async () => {
+  it('handles full playlist CRUD, 2x2 collage, duplicate prevention, move up/down, and localStorage persistence', async () => {
     const user = userEvent.setup()
     const { unmount } = render(<App />)
     await screen.findByText('Afterglow Avenue')
 
-    // Go to Your Playlists -> empty state -> create playlist
     const sidebar = screen.getByRole('complementary', { name: 'Primary navigation' })
-    await user.click(within(sidebar).getByRole('button', { name: /your playlists/i }))
-    expect(screen.getByText('Make room for a new mood.')).toBeInTheDocument()
+    await user.click(within(sidebar).getByRole('button', { name: 'Playlists' }))
+    expect(screen.getByText('No playlists yet')).toBeInTheDocument()
 
+    // Create playlist modal + validation
     await user.click(within(sidebar).getByRole('button', { name: 'Create playlist' }))
     const createDialog = screen.getByRole('dialog')
 
-    // Reject empty name
     await user.click(within(createDialog).getByRole('button', { name: 'Create playlist' }))
     expect(within(createDialog).getByRole('alert')).toHaveTextContent('Playlist name is required.')
 
-    // Create valid playlist
-    await user.type(within(createDialog).getByLabelText('Playlist name'), 'Night Loom')
+    await user.type(within(createDialog).getByLabelText('Playlist name'), 'Late Hours')
     await user.click(within(createDialog).getByRole('button', { name: 'Create playlist' }))
 
-    expect(screen.getByRole('heading', { name: 'Night Loom' })).toBeInTheDocument()
+    const main = screen.getByRole('main')
+    expect(within(main).getByRole('heading', { name: 'Late Hours' })).toBeInTheDocument()
 
-    // Reject case-insensitive duplicate name
+    // Duplicate case-insensitive name blocked
     await user.click(within(sidebar).getByRole('button', { name: 'Create playlist' }))
     const dupDialog = screen.getByRole('dialog')
-    await user.type(within(dupDialog).getByLabelText('Playlist name'), 'night loom')
+    await user.type(within(dupDialog).getByLabelText('Playlist name'), 'late hours')
     await user.click(within(dupDialog).getByRole('button', { name: 'Create playlist' }))
     expect(within(dupDialog).getByRole('alert')).toHaveTextContent(
       'A playlist with this name already exists.',
     )
     await user.click(within(dupDialog).getByRole('button', { name: 'Cancel' }))
 
-    // Add songs via Song Library chooser and verify duplicate add is blocked
-    await user.click(within(sidebar).getByRole('button', { name: /song library/i }))
+    // Add two songs via Catalogue chooser and block duplicate
+    await user.click(within(sidebar).getByRole('button', { name: 'Catalogue' }))
 
-    await user.click(screen.getByRole('button', { name: 'Add Afterglow Avenue to playlist' }))
+    await user.click(within(main).getByRole('button', { name: 'Add Afterglow Avenue to playlist' }))
     const addDialog1 = screen.getByRole('dialog')
-    await user.click(within(addDialog1).getByRole('button', { name: /Night Loom/i }))
-    expect(within(addDialog1).getByRole('button', { name: /Night Loom/i })).toBeDisabled()
+    await user.click(within(addDialog1).getByRole('button', { name: /Late Hours/i }))
+    expect(within(addDialog1).getByRole('button', { name: /Late Hours/i })).toBeDisabled()
     expect(within(addDialog1).getByText('Added')).toBeInTheDocument()
     await user.click(within(addDialog1).getByRole('button', { name: 'Done' }))
 
-    await user.click(screen.getByRole('button', { name: 'Add Velvet Transit to playlist' }))
+    await user.click(within(main).getByRole('button', { name: 'Add Velvet Transit to playlist' }))
     const addDialog2 = screen.getByRole('dialog')
-    await user.click(within(addDialog2).getByRole('button', { name: /Night Loom/i }))
+    await user.click(within(addDialog2).getByRole('button', { name: /Late Hours/i }))
     await user.click(within(addDialog2).getByRole('button', { name: 'Done' }))
 
-    // Open Night Loom detail view
-    await user.click(within(sidebar).getByRole('button', { name: /Night Loom/i }))
-    const main = screen.getByRole('main')
+    // Open Late Hours detail view -> 2x2 collage + stats + reordering
+    await user.click(within(sidebar).getByRole('button', { name: /Late Hours/i }))
+    expect(within(main).getByLabelText('Playlist cover collage')).toBeInTheDocument()
     expect(within(main).getByText('2 songs · 8 min')).toBeInTheDocument()
 
-    const moveUpFirst = within(main).getByRole('button', { name: 'Move Afterglow Avenue up' })
-    const moveDownSecond = within(main).getByRole('button', { name: 'Move Velvet Transit down' })
-    expect(moveUpFirst).toBeDisabled()
-    expect(moveDownSecond).toBeDisabled()
+    expect(
+      within(main).getByRole('button', { name: 'Move Afterglow Avenue up' }),
+    ).toBeDisabled()
+    expect(
+      within(main).getByRole('button', { name: 'Move Velvet Transit down' }),
+    ).toBeDisabled()
 
-    // Reorder Velvet Transit above Afterglow Avenue
     await user.click(within(main).getByRole('button', { name: 'Move Velvet Transit up' }))
 
-    // Rename playlist without losing songs
-    await user.click(within(main).getByRole('button', { name: 'Rename Night Loom' }))
+    // Rename without losing songs
+    await user.click(within(main).getByRole('button', { name: 'Rename Late Hours' }))
     const renameDialog = screen.getByRole('dialog')
     const renameInput = within(renameDialog).getByLabelText('Playlist name')
     await user.clear(renameInput)
-    await user.type(renameInput, 'Amber Drift')
+    await user.type(renameInput, 'Night Tape')
     await user.click(within(renameDialog).getByRole('button', { name: 'Save name' }))
-    expect(within(main).getByRole('heading', { name: 'Amber Drift' })).toBeInTheDocument()
+    expect(within(main).getByRole('heading', { name: 'Night Tape' })).toBeInTheDocument()
 
-    // Verify localStorage persistence across full remount
     const stored = JSON.parse(window.localStorage.getItem(PLAYLISTS_STORAGE_KEY))
-    expect(stored[0].name).toBe('Amber Drift')
+    expect(stored[0].name).toBe('Night Tape')
     expect(stored[0].songIds).toEqual(['s09', 's01'])
 
+    // Remount & confirm persistence
     unmount()
     render(<App />)
     await screen.findByText('Afterglow Avenue')
 
     const remountSidebar = screen.getByRole('complementary', { name: 'Primary navigation' })
-    await user.click(within(remountSidebar).getByRole('button', { name: /Amber Drift/i }))
+    await user.click(within(remountSidebar).getByRole('button', { name: /Night Tape/i }))
     const remountMain = screen.getByRole('main')
-    expect(within(remountMain).getByRole('heading', { name: 'Amber Drift' })).toBeInTheDocument()
+    expect(within(remountMain).getByRole('heading', { name: 'Night Tape' })).toBeInTheDocument()
     expect(within(remountMain).getByText('2 songs · 8 min')).toBeInTheDocument()
 
-    // Remove one song and confirm it stays in Song Library
+    // Remove song from playlist; verify still in Catalogue
     await user.click(
-      within(remountMain).getByRole('button', { name: 'Remove Velvet Transit from Amber Drift' }),
+      within(remountMain).getByRole('button', { name: 'Remove Velvet Transit from Night Tape' }),
     )
     expect(within(remountMain).getByText('1 song · 4 min')).toBeInTheDocument()
 
-    await user.click(within(remountSidebar).getByRole('button', { name: /song library/i }))
+    await user.click(within(remountSidebar).getByRole('button', { name: 'Catalogue' }))
     expect(within(remountMain).getByText('Velvet Transit')).toBeInTheDocument()
 
-    // Delete playlist: first Cancel, then Confirm
-    await user.click(within(remountSidebar).getByRole('button', { name: /Amber Drift/i }))
-    await user.click(within(remountMain).getByRole('button', { name: 'Delete Amber Drift' }))
-    const cancelDeleteDialog = screen.getByRole('dialog')
-    await user.click(within(cancelDeleteDialog).getByRole('button', { name: 'Cancel' }))
-    expect(within(remountMain).getByRole('heading', { name: 'Amber Drift' })).toBeInTheDocument()
+    // Delete playlist: Cancel leaves intact, Confirm deletes
+    await user.click(within(remountSidebar).getByRole('button', { name: /Night Tape/i }))
+    await user.click(within(remountMain).getByRole('button', { name: 'Delete Night Tape' }))
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel' }))
+    expect(within(remountMain).getByRole('heading', { name: 'Night Tape' })).toBeInTheDocument()
 
-    await user.click(within(remountMain).getByRole('button', { name: 'Delete Amber Drift' }))
-    const confirmDeleteDialog = screen.getByRole('dialog')
-    await user.click(within(confirmDeleteDialog).getByRole('button', { name: 'Delete playlist' }))
+    await user.click(within(remountMain).getByRole('button', { name: 'Delete Night Tape' }))
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete playlist' }),
+    )
     await waitFor(() => {
-      expect(within(remountMain).queryByRole('heading', { name: 'Amber Drift' })).not.toBeInTheDocument()
+      expect(
+        within(remountMain).queryByRole('heading', { name: 'Night Tape' }),
+      ).not.toBeInTheDocument()
     })
   })
 
-  it('navigates from Listen mood tile to filtered Library and from empty Playlist Detail back to Library', async () => {
+  it('navigates from Listen genre index to filtered Catalogue and from empty Playlist back to Catalogue', async () => {
     const user = userEvent.setup()
     render(<App />)
     await screen.findByText('Afterglow Avenue')
 
-    // Click Jazz mood tile on Listen view -> opens Song Library pre-filtered to Jazz
-    await user.click(screen.getByRole('button', { name: /Jazz/i }))
+    await user.click(screen.getByRole('button', { name: 'Jazz' }))
     const main = screen.getByRole('main')
-    expect(within(main).getByRole('heading', { name: 'Song Library' })).toBeInTheDocument()
+    expect(within(main).getByRole('heading', { name: 'Catalogue' })).toBeInTheDocument()
     expect(within(main).getByText('Velvet Transit')).toBeInTheDocument()
     expect(within(main).queryByText('Neon Monsoon')).not.toBeInTheDocument()
 
-    // Create an empty playlist and verify Browse Song Library route works
     const sidebar = screen.getByRole('complementary', { name: 'Primary navigation' })
     await user.click(within(sidebar).getByRole('button', { name: 'Create playlist' }))
     const dialog = screen.getByRole('dialog')
@@ -208,31 +248,58 @@ describe('AURALoom Music Playlist Manager', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Create playlist' }))
 
     await user.click(within(sidebar).getByRole('button', { name: /Quiet Hours/i }))
-    expect(within(main).getByText('Make room for a new mood.')).toBeInTheDocument()
-    await user.click(within(main).getByRole('button', { name: 'Browse Song Library' }))
-    expect(within(main).getByRole('heading', { name: 'Song Library' })).toBeInTheDocument()
+    expect(within(main).getByText('This playlist is empty')).toBeInTheDocument()
+    await user.click(within(main).getByRole('button', { name: 'Explore the catalogue' }))
+    expect(within(main).getByRole('heading', { name: 'Catalogue' })).toBeInTheDocument()
   })
 
-  it('simulates Now Playing controls (Play, Pause, Next, Previous)', async () => {
+  it('handles Now Playing controls and switches queue context without pausing the active track', async () => {
     const user = userEvent.setup()
     render(<App />)
     await screen.findByText('Afterglow Avenue')
 
-    const playerBar = screen.getByRole('contentinfo', { name: 'Now Playing' })
-    expect(within(playerBar).getByText('No track selected')).toBeInTheDocument()
-    expect(within(playerBar).getByText('Demo player')).toBeInTheDocument()
+    // Create playlist with s01 and s09
+    const sidebar = screen.getByRole('complementary', { name: 'Primary navigation' })
+    await user.click(within(sidebar).getByRole('button', { name: 'Catalogue' }))
+    const main = screen.getByRole('main')
 
-    await user.click(screen.getByRole('button', { name: 'Play Afterglow Avenue' }))
+    await user.click(within(main).getByRole('button', { name: 'Add Afterglow Avenue to playlist' }))
+    let modal = screen.getByRole('dialog')
+    await user.type(within(modal).getByLabelText('Create playlist'), 'Focus Tape')
+    await user.click(within(modal).getByRole('button', { name: 'Create' }))
+
+    await user.click(within(main).getByRole('button', { name: 'Add Velvet Transit to playlist' }))
+    modal = screen.getByRole('dialog')
+    await user.click(within(modal).getByRole('button', { name: /Focus Tape/i }))
+    await user.click(within(modal).getByRole('button', { name: 'Done' }))
+
+    // Play Afterglow Avenue from playlist
+    await user.click(within(sidebar).getByRole('button', { name: /Focus Tape/i }))
+    await user.click(within(main).getByRole('button', { name: 'Play Afterglow Avenue' }))
+
+    const playerBar = screen.getByRole('contentinfo', { name: 'Now Playing' })
     expect(within(playerBar).getByText('Afterglow Avenue')).toBeInTheDocument()
+    expect(within(playerBar).getByText('Focus Tape')).toBeInTheDocument()
+    expect(within(playerBar).getByText('Preview mode')).toBeInTheDocument()
     expect(within(playerBar).getByRole('button', { name: 'Pause' })).toBeInTheDocument()
 
+    // Next track in playlist queue -> Velvet Transit
     await user.click(within(playerBar).getByRole('button', { name: 'Next track' }))
-    expect(within(playerBar).getByText('Neon Monsoon')).toBeInTheDocument()
+    expect(within(playerBar).getByText('Velvet Transit')).toBeInTheDocument()
 
     await user.click(within(playerBar).getByRole('button', { name: 'Previous track' }))
     expect(within(playerBar).getByText('Afterglow Avenue')).toBeInTheDocument()
 
-    await user.click(within(playerBar).getByRole('button', { name: 'Pause' }))
+    // Switch to Catalogue and click Play on the SAME song (Afterglow Avenue):
+    // must switch queueSource to Catalogue WITHOUT pausing playback!
+    await user.click(within(sidebar).getByRole('button', { name: 'Catalogue' }))
+    await user.click(within(main).getByRole('button', { name: 'Play Afterglow Avenue' }))
+
+    expect(within(playerBar).getByText('Catalogue')).toBeInTheDocument()
+    expect(within(playerBar).getByRole('button', { name: 'Pause' })).toBeInTheDocument()
+
+    // Clicking the same song again in the SAME context (Catalogue) pauses it
+    await user.click(within(main).getByRole('button', { name: 'Pause Afterglow Avenue' }))
     expect(within(playerBar).getByRole('button', { name: 'Play' })).toBeInTheDocument()
   })
 })
