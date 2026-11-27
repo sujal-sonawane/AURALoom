@@ -1,15 +1,15 @@
 const GENRE_STYLE_MAP = {
-  Synthwave: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/25',
-  'Indie Pop': 'bg-sky-500/15 text-sky-300 border-sky-500/25',
-  'Lo-Fi': 'bg-amber-500/15 text-amber-300 border-amber-500/25',
-  Electronic: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/25',
-  Jazz: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/25',
+  Synthwave: 'text-fuchsia-300 bg-fuchsia-500/12',
+  'Indie Pop': 'text-sky-300 bg-sky-500/12',
+  'Lo-Fi': 'text-amber-300 bg-amber-500/12',
+  Electronic: 'text-cyan-300 bg-cyan-500/12',
+  Jazz: 'text-orange-300 bg-orange-500/12',
 }
 
-const DEFAULT_GENRE_STYLE = 'bg-slate-700/40 text-slate-300 border-slate-600/40'
+const DEFAULT_GENRE_STYLE = 'text-zinc-300 bg-white/10'
 
 /**
- * Return Tailwind badge classes for a given music genre.
+ * Return subtle tonal badge classes for a music genre.
  */
 export function getGenreStyle(genre) {
   return GENRE_STYLE_MAP[genre] || DEFAULT_GENRE_STYLE

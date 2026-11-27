@@ -1,4 +1,4 @@
-import { AlertCircle, Check, ListPlus, Music, Plus, RefreshCw, Search, SearchX } from 'lucide-react'
+import { AlertCircle, Check, ListPlus, Plus, RefreshCw, Search, SearchX } from 'lucide-react'
 import { SongRow } from './SongRow'
 import { Button } from './ui/Button'
 import { EmptyState } from './ui/EmptyState'
@@ -6,19 +6,19 @@ import { Input } from './ui/Input'
 
 function LibrarySkeleton() {
   return (
-    <div className="space-y-2.5" aria-label="Loading songs" role="status">
-      {Array.from({ length: 6 }).map((_, index) => (
+    <div className="space-y-1.5 px-1" aria-label="Loading songs" role="status">
+      {Array.from({ length: 7 }).map((_, index) => (
         <div
           key={index}
-          className="flex items-center gap-3 rounded-xl border border-slate-800/80 bg-slate-900/50 px-3 py-2.5 animate-pulse"
+          className="flex items-center gap-3 rounded-lg px-2 py-2 animate-pulse"
         >
-          <div className="h-9 w-9 shrink-0 rounded-lg bg-slate-800" />
+          <div className="h-10 w-10 shrink-0 rounded-md bg-white/10" />
           <div className="flex-1 space-y-2 min-w-0">
-            <div className="h-3.5 w-2/5 rounded bg-slate-800" />
-            <div className="h-3 w-1/3 rounded bg-slate-800/70" />
+            <div className="h-3.5 w-2/5 rounded bg-white/10" />
+            <div className="h-3 w-1/3 rounded bg-white/[0.06]" />
           </div>
-          <div className="h-3.5 w-10 rounded bg-slate-800" />
-          <div className="h-7 w-16 rounded-lg bg-slate-800" />
+          <div className="h-3.5 w-10 rounded bg-white/10" />
+          <div className="h-7 w-7 rounded-full bg-white/10" />
         </div>
       ))}
     </div>
@@ -26,7 +26,7 @@ function LibrarySkeleton() {
 }
 
 /**
- * Searchable, genre-filterable catalog loaded from public/songs.json via Axios.
+ * Spotify-style searchable catalog with genre pills and circular 1-click playlist actions.
  */
 export function SongLibrary({
   songs,
@@ -52,15 +52,21 @@ export function SongLibrary({
   return (
     <section
       aria-label="Song Library"
-      className="flex flex-col rounded-2xl border border-slate-800/90 bg-slate-900/50 p-3.5 sm:p-4 min-w-0"
+      className="flex flex-col rounded-xl bg-[#121215] p-3.5 sm:p-5 min-w-0 lg:h-[calc(100vh-144px)]"
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <Music className="h-4 w-4 text-emerald-400 shrink-0" aria-hidden="true" />
-          <h2 className="text-sm font-semibold tracking-tight text-slate-100">Song Library</h2>
+      <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-2">
+        <div>
+          <h2 className="font-display text-lg font-extrabold tracking-tight text-white">
+            Song Library
+          </h2>
+          <p className="text-xs text-zinc-400">
+            {activePlaylist
+              ? `Add tracks directly to ${activePlaylist.name}`
+              : 'Browse catalog & pick a playlist'}
+          </p>
         </div>
         {!isLoading && !error && (
-          <span className="rounded-full bg-slate-800 px-2.5 py-0.5 font-mono text-xs text-slate-300 tabular-nums">
+          <span className="rounded-full bg-white/[0.07] px-2.5 py-0.5 font-mono text-[11px] text-zinc-300 tabular-nums">
             {hasActiveFilters
               ? `${filteredSongs.length} of ${songs.length}`
               : `${songs.length} tracks`}
@@ -68,12 +74,13 @@ export function SongLibrary({
         )}
       </div>
 
-      {/* Search & Genre Filters */}
-      <div className="mb-3.5 space-y-2.5">
+      {/* Search & Filter Chips */}
+      <div className="mb-4 space-y-3">
         <Input
           id="library-search"
+          shape="full"
           leftIcon={Search}
-          placeholder="Search title, artist, or genre..."
+          placeholder="Search songs, artists, or genres..."
           value={searchQuery}
           onChange={(event) => onSearchChange(event.target.value)}
           onClear={() => onSearchChange('')}
@@ -90,10 +97,10 @@ export function SongLibrary({
                   type="button"
                   onClick={() => onGenreChange(genre)}
                   aria-pressed={selected}
-                  className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+                  className={`rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff6e4a] ${
                     selected
-                      ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-200'
-                      : 'border-slate-800 bg-slate-900/80 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                      ? 'bg-white text-black font-semibold'
+                      : 'bg-white/[0.08] text-zinc-200 hover:bg-white/[0.15]'
                   }`}
                 >
                   {genre}
@@ -104,8 +111,8 @@ export function SongLibrary({
         )}
       </div>
 
-      {/* Library Body */}
-      <div className="flex-1 space-y-2 md:max-h-[calc(100vh-355px)] md:overflow-y-auto md:pr-1 lg:max-h-[calc(100vh-335px)] custom-scrollbar">
+      {/* Song Rows */}
+      <div className="flex-1 space-y-0.5 md:max-h-[calc(100vh-375px)] md:overflow-y-auto md:pr-1 lg:max-h-none custom-scrollbar">
         {isLoading ? (
           <LibrarySkeleton />
         ) : error ? (
@@ -115,7 +122,7 @@ export function SongLibrary({
             title="Failed to load song library"
             description={error}
             action={
-              <Button variant="secondary" size="sm" onClick={onRetry}>
+              <Button variant="primary" size="sm" onClick={onRetry}>
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                 Try Again
               </Button>
@@ -127,12 +134,12 @@ export function SongLibrary({
             title="No matching songs"
             description={
               hasActiveFilters
-                ? 'No tracks matched your search or genre filter.'
-                : 'No songs were found in the library.'
+                ? 'Try another search query or clear your genre filter.'
+                : 'No songs are currently in the library.'
             }
             action={
               hasActiveFilters ? (
-                <Button variant="secondary" size="sm" onClick={onResetFilters}>
+                <Button variant="primary" size="sm" onClick={onResetFilters}>
                   Reset Filters
                 </Button>
               ) : null
@@ -155,36 +162,33 @@ export function SongLibrary({
                   <div className="flex items-center gap-1">
                     {activePlaylist &&
                       (inActivePlaylist ? (
-                        <Button
-                          variant="subtle"
-                          size="xs"
+                        <button
+                          type="button"
                           disabled
                           title={`Already in ${activePlaylist.name}`}
                           aria-label={`${song.title} is already in ${activePlaylist.name}`}
+                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#ff5a36] text-black opacity-90 cursor-default"
                         >
-                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span className="hidden sm:inline">Added</span>
-                        </Button>
+                          <Check className="h-3.5 w-3.5 stroke-[2.75]" aria-hidden="true" />
+                        </button>
                       ) : (
-                        <Button
-                          variant="secondary"
-                          size="xs"
+                        <button
+                          type="button"
                           onClick={() => onQuickAdd(song)}
                           title={`Add to ${activePlaylist.name}`}
                           aria-label={`Add ${song.title} to ${activePlaylist.name}`}
+                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-zinc-500/70 text-zinc-200 transition-all hover:scale-105 hover:border-white hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff6e4a]"
                         >
                           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span className="hidden sm:inline">Add</span>
-                        </Button>
+                        </button>
                       ))}
 
                     <Button
                       variant="ghost"
                       size="icon-sm"
                       onClick={() => onOpenAddToModal(song)}
-                      title="Choose playlist"
+                      title="Add to any playlist"
                       aria-label={`Add ${song.title} to a playlist`}
-                      className="text-slate-400 hover:text-slate-100"
                     >
                       <ListPlus className="h-4 w-4" aria-hidden="true" />
                     </Button>

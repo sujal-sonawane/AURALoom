@@ -1,28 +1,31 @@
 const VARIANT_CLASSES = {
   primary:
-    'bg-emerald-500 text-slate-950 hover:bg-emerald-400 active:bg-emerald-500 shadow-sm shadow-emerald-950/40 border border-emerald-400/20',
+    'bg-white text-black hover:bg-zinc-200 active:bg-zinc-300 font-semibold shadow-sm shadow-black/40',
+  brand:
+    'bg-[#ff5a36] text-black hover:bg-[#ff704f] active:bg-[#e84b29] font-semibold shadow-lg shadow-[#ff5a36]/25',
   secondary:
-    'bg-slate-800 text-slate-100 hover:bg-slate-700 active:bg-slate-800 border border-slate-700',
+    'bg-white/10 text-white hover:bg-white/16 active:bg-white/12 border border-white/5',
   subtle:
-    'bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 border border-emerald-500/30',
+    'bg-[#ff5a36]/15 text-[#ff7e61] hover:bg-[#ff5a36]/25 border border-[#ff5a36]/25',
   ghost:
-    'bg-transparent text-slate-300 hover:bg-slate-800/80 hover:text-slate-100 border border-transparent',
+    'bg-transparent text-zinc-400 hover:bg-white/10 hover:text-white',
   danger:
-    'bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 border border-rose-500/30',
+    'bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 border border-rose-500/25',
   'danger-solid':
-    'bg-rose-600 text-white hover:bg-rose-500 active:bg-rose-600 border border-rose-500/40',
+    'bg-rose-600 text-white hover:bg-rose-500 active:bg-rose-600 font-semibold',
 }
 
 const SIZE_CLASSES = {
-  xs: 'h-7 px-2.5 text-xs rounded-lg gap-1',
-  sm: 'h-8 px-3 text-xs rounded-lg gap-1.5',
-  md: 'h-9.5 px-3.5 text-sm rounded-xl gap-2',
-  icon: 'h-9 w-9 p-0 rounded-xl',
-  'icon-sm': 'h-7 w-7 p-0 rounded-lg',
+  xs: 'h-7 px-3 text-xs rounded-full gap-1',
+  sm: 'h-8 px-3.5 text-xs rounded-full gap-1.5',
+  md: 'h-9.5 px-4 text-sm rounded-full gap-2',
+  icon: 'h-9 w-9 p-0 rounded-full',
+  'icon-sm': 'h-7 w-7 p-0 rounded-full',
+  'icon-lg': 'h-12 w-12 p-0 rounded-full',
 }
 
 /**
- * Reusable button primitive with consistent focus rings, variants, and sizes.
+ * Reusable pill and circular icon button primitive.
  */
 export function Button({
   variant = 'secondary',
@@ -38,7 +41,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`inline-flex shrink-0 items-center justify-center font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:opacity-45 disabled:pointer-events-none ${variantClass} ${sizeClass} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center font-medium transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff6e4a] focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:opacity-40 disabled:pointer-events-none ${variantClass} ${sizeClass} ${className}`}
       {...props}
     >
       {children}

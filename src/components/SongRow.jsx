@@ -1,9 +1,10 @@
 import { GripVertical, Pause, Play } from 'lucide-react'
 import { getGenreStyle } from '../constants/genres'
 import { formatDuration } from '../utils/formatters'
+import { TrackArtwork } from './TrackArtwork'
 
 /**
- * Reusable song row shared across both SongLibrary and PlaylistDetail.
+ * Reusable Spotify-style borderless track row shared across SongLibrary and PlaylistDetail.
  */
 export function SongRow({
   song,
@@ -31,17 +32,15 @@ export function SongRow({
       onDragOver={onDragOver}
       onDrop={onDrop}
       onDragEnd={onDragEnd}
-      className={`group flex items-center gap-2.5 rounded-xl border px-2.5 py-2.5 transition-colors min-w-0 sm:gap-3 sm:px-3 ${
-        isActiveTrack
-          ? 'border-emerald-500/40 bg-emerald-500/10'
-          : 'border-slate-800/80 bg-slate-900/60 hover:border-slate-700 hover:bg-slate-800/65'
-      } ${isDragOver ? 'ring-2 ring-emerald-400/75 bg-emerald-500/15' : ''} ${
-        isDragging ? 'opacity-50' : ''
+      className={`group flex items-center gap-2.5 rounded-lg px-2 py-2 transition-colors min-w-0 sm:gap-3 sm:px-3 ${
+        isActiveTrack ? 'bg-white/[0.09]' : 'hover:bg-white/[0.06]'
+      } ${isDragOver ? 'ring-1 ring-[#ff6e4a] bg-[#ff5a36]/12' : ''} ${
+        isDragging ? 'opacity-45' : ''
       }`}
     >
       {showDragHandle && (
         <span
-          className="hidden md:inline-flex shrink-0 cursor-grab active:cursor-grabbing text-slate-500 hover:text-slate-300"
+          className="hidden md:inline-flex shrink-0 cursor-grab active:cursor-grabbing text-zinc-600 group-hover:text-zinc-400"
           title="Drag to reorder"
           aria-hidden="true"
         >
@@ -49,56 +48,68 @@ export function SongRow({
         </span>
       )}
 
-      <button
-        type="button"
-        onClick={() => onPlay?.(song)}
-        aria-label={isActiveTrack && isPlaying ? `Pause ${song.title}` : `Play ${song.title}`}
-        className={`group/play relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
-          isActiveTrack
-            ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-300'
-            : 'border-slate-700/80 bg-slate-800/80 text-slate-300 hover:border-emerald-500/50 hover:text-emerald-300'
-        }`}
-      >
-        {isActiveTrack && isPlaying ? (
-          <>
-            <span className="flex items-end gap-0.5 h-3.5 group-hover/play:hidden" aria-hidden="true">
-              <span className="w-0.5 h-full rounded-full bg-emerald-400 eq-bar" />
-              <span className="w-0.5 h-full rounded-full bg-emerald-400 eq-bar eq-bar-delay-1" />
-              <span className="w-0.5 h-full rounded-full bg-emerald-400 eq-bar eq-bar-delay-2" />
-            </span>
-            <Pause className="hidden h-4 w-4 group-hover/play:block" aria-hidden="true" />
-          </>
-        ) : (
-          <Play className="h-4 w-4 translate-x-[1px]" aria-hidden="true" />
-        )}
-      </button>
-
       {showTrackNumber && typeof index === 'number' && (
-        <span className="hidden w-5 shrink-0 text-right font-mono text-xs text-slate-500 tabular-nums md:inline-block">
+        <span
+          className={`hidden w-5 shrink-0 text-center font-mono text-xs tabular-nums md:inline-block ${
+            isActiveTrack ? 'text-[#ff7654] font-semibold' : 'text-zinc-500'
+          }`}
+        >
           {index + 1}
         </span>
       )}
 
+      {/* Cover artwork with interactive Play/Pause overlay */}
+      <button
+        type="button"
+        onClick={() => onPlay?.(song)}
+        aria-label={isActiveTrack && isPlaying ? `Pause ${song.title}` : `Play ${song.title}`}
+        className="group/play relative h-10 w-10 shrink-0 rounded-md overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff6e4a]"
+      >
+        <TrackArtwork song={song} size="sm" />
+        <span
+          className={`absolute inset-0 flex items-center justify-center transition-opacity ${
+            isActiveTrack
+              ? 'bg-black/55 opacity-100'
+              : 'bg-black/55 opacity-0 group-hover:opacity-100 focus-visible:opacity-100'
+          }`}
+        >
+          {isActiveTrack && isPlaying ? (
+            <>
+              <span className="flex items-end gap-0.5 h-3.5 group-hover/play:hidden" aria-hidden="true">
+                <span className="w-0.5 h-full rounded-full bg-[#ff6e4a] eq-bar" />
+                <span className="w-0.5 h-full rounded-full bg-[#ff6e4a] eq-bar eq-bar-delay-1" />
+                <span className="w-0.5 h-full rounded-full bg-[#ff6e4a] eq-bar eq-bar-delay-2" />
+              </span>
+              <Pause className="hidden h-4 w-4 text-white fill-current group-hover/play:block" aria-hidden="true" />
+            </>
+          ) : (
+            <Play className="h-4 w-4 text-white fill-current translate-x-[1px]" aria-hidden="true" />
+          )}
+        </span>
+      </button>
+
+      {/* Track Title, Artist & Genre */}
       <div className="min-w-0 flex-1">
         <p
           className={`truncate text-sm font-medium ${
-            isActiveTrack ? 'text-emerald-200' : 'text-slate-100'
+            isActiveTrack ? 'text-[#ff7654]' : 'text-white'
           }`}
         >
           {song.title}
         </p>
         <div className="mt-0.5 flex items-center gap-2 min-w-0">
-          <span className="truncate text-xs text-slate-400">{song.artist}</span>
+          <span className="truncate text-xs text-zinc-400">{song.artist}</span>
           <span
-            className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium leading-none ${genreBadge}`}
+            className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium leading-none ${genreBadge}`}
           >
             {song.genre}
           </span>
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-        <span className="font-mono text-xs text-slate-400 tabular-nums">
+      {/* Duration & Row Actions */}
+      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <span className="font-mono text-xs text-zinc-400 tabular-nums">
           {formatDuration(song.duration)}
         </span>
         {actions}

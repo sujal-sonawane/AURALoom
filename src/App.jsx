@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { AudioWaveform, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { PlayerBar } from './components/PlayerBar'
 import { PlaylistDetail } from './components/PlaylistDetail'
 import { PlaylistPanel } from './components/PlaylistPanel'
@@ -12,6 +12,30 @@ import { usePlayer } from './hooks/usePlayer'
 import { usePlaylists } from './hooks/usePlaylists'
 import { useSongs } from './hooks/useSongs'
 import { extractGenres, filterSongs, getPlaylistDetails } from './utils/playlistUtils'
+
+function KadenceBrandMark() {
+  return (
+    <div className="flex items-center gap-2.5 min-w-0">
+      <div
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+        style={{
+          backgroundImage: 'linear-gradient(135deg, #ff6b4a, #ff3b5c)',
+        }}
+        aria-hidden="true"
+      >
+        <span className="h-2.5 w-2.5 rounded-full bg-black ring-2 ring-white/80" />
+      </div>
+      <div className="flex items-baseline gap-2 min-w-0">
+        <h1 className="truncate font-display text-lg font-extrabold tracking-tight text-white sm:text-xl">
+          Kadence
+        </h1>
+        <span className="hidden text-[11px] font-medium uppercase tracking-widest text-zinc-500 sm:inline">
+          Studio
+        </span>
+      </div>
+    </div>
+  )
+}
 
 export function App() {
   const { songs, songsById, isLoading, error, retry } = useSongs()
@@ -32,7 +56,6 @@ export function App() {
   const [selectedGenre, setSelectedGenre] = useState('All')
   const [mobileTab, setMobileTab] = useState('library')
 
-  // Modal state
   const [playlistModal, setPlaylistModal] = useState({
     isOpen: false,
     mode: 'create',
@@ -110,23 +133,11 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-slate-950 text-slate-100">
-      {/* Top App Bar */}
-      <header className="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-3 py-3 sm:px-6">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-500/35 bg-emerald-500/15 text-emerald-300">
-              <AudioWaveform className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <div className="min-w-0">
-              <h1 className="truncate text-base font-bold tracking-tight text-slate-100 sm:text-lg">
-                PulseDeck
-              </h1>
-              <p className="hidden text-xs text-slate-400 sm:block">
-                Music Playlist Manager
-              </p>
-            </div>
-          </div>
+    <div className="min-h-screen w-full overflow-x-hidden bg-black text-white">
+      {/* Global Top Navigation Bar */}
+      <header className="sticky top-0 z-30 bg-black/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-3 px-3 py-3 sm:px-5">
+          <KadenceBrandMark />
 
           <Button variant="primary" size="sm" onClick={handleOpenCreateModal}>
             <Plus className="h-4 w-4" aria-hidden="true" />
@@ -135,10 +146,10 @@ export function App() {
         </div>
       </header>
 
-      {/* Main Workspace */}
-      <main className="mx-auto max-w-[1440px] px-3 pt-4 pb-28 sm:px-6 sm:pt-5">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-[250px_minmax(0,1fr)] lg:grid-cols-[290px_minmax(0,1fr)] lg:items-start lg:gap-5">
-          {/* Playlists Sidebar (tablet & desktop) / Top strip (mobile) */}
+      {/* Spotify-inspired Multi-Panel Studio Canvas */}
+      <main className="mx-auto max-w-[1600px] px-2 pt-1 pb-28 sm:px-3 sm:pb-24">
+        <div className="grid grid-cols-1 gap-2 md:grid-cols-[260px_minmax(0,1fr)] lg:grid-cols-[276px_minmax(0,1fr)] lg:items-start">
+          {/* Left Rail: Playlists Library */}
           <PlaylistPanel
             playlists={playlists}
             songsById={songsById}
@@ -152,10 +163,10 @@ export function App() {
             onOpenDelete={setPlaylistToDelete}
           />
 
-          <div className="min-w-0 space-y-3">
-            {/* Mobile & Tablet View Switcher (< 1024px) */}
+          <div className="min-w-0 space-y-2">
+            {/* Mobile & Tablet Switcher (< 1024px) */}
             <div
-              className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-800 bg-slate-900/70 p-1 lg:hidden"
+              className="grid grid-cols-2 gap-1.5 rounded-xl bg-[#121215] p-1.5 lg:hidden"
               role="tablist"
               aria-label="Workspace sections"
             >
@@ -164,10 +175,10 @@ export function App() {
                 role="tab"
                 aria-selected={mobileTab === 'library'}
                 onClick={() => setMobileTab('library')}
-                className={`rounded-lg px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                className={`rounded-full px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                   mobileTab === 'library'
-                    ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-500/30'
-                    : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                    ? 'bg-white text-black'
+                    : 'text-zinc-400 hover:text-white'
                 }`}
               >
                 Library ({songs.length})
@@ -177,10 +188,10 @@ export function App() {
                 role="tab"
                 aria-selected={mobileTab === 'playlist'}
                 onClick={() => setMobileTab('playlist')}
-                className={`truncate rounded-lg px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                className={`truncate rounded-full px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                   mobileTab === 'playlist'
-                    ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-500/30'
-                    : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                    ? 'bg-white text-black'
+                    : 'text-zinc-400 hover:text-white'
                 }`}
               >
                 {activePlaylist
@@ -189,9 +200,38 @@ export function App() {
               </button>
             </div>
 
-            {/* Library + Active Playlist 2-column split on Desktop */}
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
-              <div className={mobileTab === 'library' ? 'block min-w-0' : 'hidden lg:block min-w-0'}>
+            {/* Center Stage (Active Playlist Hero + Tracks) & Right Catalog (Song Library) */}
+            <div className="grid grid-cols-1 gap-2 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]">
+              <div
+                className={
+                  mobileTab === 'playlist'
+                    ? 'block min-w-0 lg:order-1'
+                    : 'hidden lg:block lg:order-1 min-w-0'
+                }
+              >
+                <PlaylistDetail
+                  playlist={activePlaylist}
+                  songsById={songsById}
+                  currentSongId={player.currentSongId}
+                  isPlaying={player.isPlaying}
+                  onPlaySong={handlePlayFromPlaylist}
+                  onPlayPlaylist={handlePlayPlaylist}
+                  onRemoveSong={removeSong}
+                  onReorderSong={reorderSong}
+                  onRenamePlaylist={handleOpenRenameModal}
+                  onDeletePlaylist={setPlaylistToDelete}
+                  onOpenCreatePlaylist={handleOpenCreateModal}
+                  onBrowseLibrary={() => setMobileTab('library')}
+                />
+              </div>
+
+              <div
+                className={
+                  mobileTab === 'library'
+                    ? 'block min-w-0 lg:order-2'
+                    : 'hidden lg:block lg:order-2 min-w-0'
+                }
+              >
                 <SongLibrary
                   songs={songs}
                   filteredSongs={filteredSongs}
@@ -215,31 +255,12 @@ export function App() {
                   onOpenAddToModal={setSongForModal}
                 />
               </div>
-
-              <div
-                className={mobileTab === 'playlist' ? 'block min-w-0' : 'hidden lg:block min-w-0'}
-              >
-                <PlaylistDetail
-                  playlist={activePlaylist}
-                  songsById={songsById}
-                  currentSongId={player.currentSongId}
-                  isPlaying={player.isPlaying}
-                  onPlaySong={handlePlayFromPlaylist}
-                  onPlayPlaylist={handlePlayPlaylist}
-                  onRemoveSong={removeSong}
-                  onReorderSong={reorderSong}
-                  onRenamePlaylist={handleOpenRenameModal}
-                  onDeletePlaylist={setPlaylistToDelete}
-                  onOpenCreatePlaylist={handleOpenCreateModal}
-                  onBrowseLibrary={() => setMobileTab('library')}
-                />
-              </div>
             </div>
           </div>
         </div>
       </main>
 
-      {/* Persistent Now Playing Bar */}
+      {/* Bottom Now Playing Bar */}
       <PlayerBar
         currentSong={player.currentSong}
         isPlaying={player.isPlaying}

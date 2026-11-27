@@ -32,18 +32,19 @@ export function DeletePlaylistModal({ playlist, songCount = 0, onClose, onConfir
     >
       {playlist && (
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/15 text-rose-300">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-500/15 text-rose-300">
             <AlertTriangle className="h-5 w-5" aria-hidden="true" />
           </div>
-          <div className="min-w-0 text-sm text-slate-300">
+          <div className="min-w-0 text-sm text-zinc-300">
             <p>
-              Are you sure you want to delete{' '}
-              <span className="font-semibold text-slate-100">&ldquo;{playlist.name}&rdquo;</span>?
+              Delete{' '}
+              <span className="font-semibold text-white">&ldquo;{playlist.name}&rdquo;</span> from
+              your playlists?
             </p>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-zinc-400">
               {songCount === 0
                 ? 'This playlist has no songs.'
-                : `This will remove ${songCount} ${
+                : `This removes ${songCount} ${
                     songCount === 1 ? 'song' : 'songs'
                   } from this playlist. Your library songs remain untouched.`}
             </p>

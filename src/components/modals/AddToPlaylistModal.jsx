@@ -38,7 +38,7 @@ function AddToPlaylistBody({
   return (
     <div className="space-y-4">
       {playlists.length > 0 ? (
-        <div className="max-h-56 space-y-2 overflow-y-auto pr-1 custom-scrollbar">
+        <div className="max-h-56 space-y-1.5 overflow-y-auto pr-1 custom-scrollbar">
           {playlists.map((playlist) => {
             const alreadyAdded = playlist.songIds.includes(song.id)
             return (
@@ -47,17 +47,17 @@ function AddToPlaylistBody({
                 type="button"
                 disabled={alreadyAdded}
                 onClick={() => onAddSongToPlaylist(playlist.id, song.id)}
-                className={`flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors ${
+                className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${
                   alreadyAdded
-                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200 cursor-default'
-                    : 'border-slate-800 bg-slate-800/50 text-slate-100 hover:border-slate-600 hover:bg-slate-800 cursor-pointer'
+                    ? 'bg-[#ff5a36]/15 text-[#ff8469] cursor-default'
+                    : 'bg-white/[0.04] text-white hover:bg-white/[0.09] cursor-pointer'
                 }`}
               >
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <ListMusic className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                  <ListMusic className="h-4 w-4 shrink-0 text-zinc-400" aria-hidden="true" />
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{playlist.name}</p>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-zinc-400">
                       {playlist.songIds.length}{' '}
                       {playlist.songIds.length === 1 ? 'song' : 'songs'}
                     </p>
@@ -65,12 +65,12 @@ function AddToPlaylistBody({
                 </div>
 
                 {alreadyAdded ? (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-1 text-xs font-medium text-emerald-300">
-                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#ff5a36] px-2.5 py-0.5 text-[11px] font-semibold text-black">
+                    <Check className="h-3 w-3 stroke-[2.75]" aria-hidden="true" />
                     Added
                   </span>
                 ) : (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-medium text-slate-200">
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium text-white">
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                     Add
                   </span>
@@ -80,12 +80,12 @@ function AddToPlaylistBody({
           })}
         </div>
       ) : (
-        <p className="rounded-xl border border-dashed border-slate-800 bg-slate-950/60 p-3 text-center text-xs text-slate-400">
+        <p className="rounded-xl bg-white/[0.04] p-3.5 text-center text-xs text-zinc-400">
           No playlists yet. Create one below to add this song.
         </p>
       )}
 
-      <form onSubmit={handleQuickCreate} className="border-t border-slate-800/80 pt-3" noValidate>
+      <form onSubmit={handleQuickCreate} className="border-t border-white/[0.08] pt-3.5" noValidate>
         <div className="flex items-start gap-2">
           <Input
             id="quick-create-playlist"
