@@ -1,39 +1,44 @@
 # AURALoom — Music Playlist Manager
 
-> **Find your next frequency.**
+> **Independent sound. Carefully selected.**
 
-AURALoom is a responsive Music Playlist Manager built as an independent studio-style web application using **React**, **Tailwind CSS**, **Axios**, and **`localStorage`**. Browse a curated 14-track catalogue, filter by genre or search query, weave tracks into personal playlists, reorder songs, and preview tracks with a simulated Now Playing bar.
+AURALoom is an editorial music catalogue and playlist manager built with **React**, **Tailwind CSS**, **Axios**, and **`localStorage`**. Browse releases with distinct cover artwork, search and filter the catalogue, curate playlists with 2×2 cover collages, reorder tracks, and preview tracks using a simulated player.
 
 ## Features
 
-- **Listen / Overview (`ListenView`)**: Editorial hero (*"Your sound, woven your way."*), curated genre mood cards with original CSS gradient & SVG loom-thread artwork, and a **Freshly woven** preview of recent tracks.
-- **Song Library (`LibraryView`)**: Loads 14 tracks from `public/songs.json` via Axios, displaying title, artist, genre badge, and `mm:ss` duration with combined case-insensitive search (title, artist, genre) and dynamic genre chip filtering (`All genres` + loaded genres).
-- **Your Playlists & Playlist Detail (`PlaylistsView`, `PlaylistDetailView`)**: Create, rename, and delete playlists (with confirmation modal). Enforces trimmed, required, and case-insensitively unique playlist names.
-- **Add, Remove & Reorder Tracks**: Add songs via the playlist chooser modal (`AddToPlaylistModal`) with duplicate-addition blocking, remove tracks from a playlist without affecting the global library, and reorder tracks with accessible **Move up** / **Move down** buttons (disabling boundary actions).
-- **Live Playlist Statistics**: Automatically calculates song count and readable total duration (`0 songs · 0 min`, `8 songs · 32 min`, `1 hr 12 min`).
-- **Simulated Now Playing (`PlayerBar`)**: Persistent bottom demo player with Play/Pause, Next, Previous, queue awareness (active library filter results or ordered playlist tracks), and 1-second progress simulation.
-- **UI & Resilience States**: Loading skeleton, Axios fetch error + Retry, empty playlists state, empty playlist detail state, no-results filter reset state, and safe recovery from malformed `localStorage` JSON.
-- **Responsive Design**: Tailored layouts for mobile (`375 px`), tablet (`768 px` collapsed rail), and desktop (`1440 px` full sidebar) with zero horizontal scroll.
+- **Listen (`ListenView`)**: Asymmetric editorial feature release, curated *AURALoom selects* showcase, and horizontal genre index.
+- **Catalogue (`LibraryView`)**: Loads 14 tracks from `public/songs.json` via Axios, rendered as a clean hairline-separated track list with combined search (title, artist, genre), dynamic genre tabs (`All genres` + catalogue genres), loading skeleton, error retry, and no-results reset state.
+- **Your Playlists & Detail (`PlaylistsView`, `PlaylistDetailView`)**: Create, rename, and delete playlists (with confirmation modal), displaying live 2×2 cover collages built from the first four tracks in each playlist alongside track count and runtime summaries (`8 songs · 32 min`, `1 hr 12 min`).
+- **Add, Remove & Reorder**: Add tracks via `AddToPlaylistModal` with duplicate blocking, remove tracks without affecting the global catalogue, and reorder with accessible **Move up** / **Move down** buttons.
+- **Simulated Player (`PlayerBar`)**: Three-zone persistent bottom dock (`track identity` · `transport + progress` · `queue source + Preview mode` disclosure). Playback is simulated with a 1-second timer against each track's `duration` in seconds; there is no real audio streaming.
+- **Resilience & Responsive Layout**: Handles malformed `localStorage` JSON safely and adapts across mobile (`375 px`), tablet (`768 px` collapsed rail), and desktop (`1440 px` full sidebar) without horizontal scrolling.
 
 ## Tech Stack
 
 - **React 19** + **Vite**
-- **Tailwind CSS v4** (`@tailwindcss/vite`)
+- **Tailwind CSS v4** (`@tailwindcss/vite`) with design tokens in `src/index.css`
 - **Axios** (`src/services/songService.js` fetching `/songs.json`)
 - **localStorage** (`auraloom:playlists:v1`)
-- **Lucide React** (UI icons)
-- **Vitest** + **React Testing Library** (unit & integration tests)
+- **Lucide React**
+- **Vitest** + **React Testing Library**
+
+## Local Artwork Assets (`public/artwork/`)
+
+Each track in `public/songs.json` references a local `coverArt` path served from `public/artwork/`:
+- `s01.jpg`–`s12.jpg`: distinct square single cover images stored locally.
+- `s13.svg`–`s14.svg`: bespoke local textured SVG cover artworks crafted for the remaining two entries after hitting image-generation quota limits.
+- Playlist covers dynamically render a 2×2 collage from the first four tracks' `coverArt` images (updating automatically on add, remove, or reorder).
 
 ## How to Run Locally
 
 ```bash
-# 1. Install dependencies
+# 1. Install dependencies (use npm ci on a clean checkout)
 npm install
 
-# 2. Start the development server
+# 2. Start development server
 npm run dev
 
-# 3. Run unit and integration tests
+# 3. Run unit & integration tests
 npm test
 
 # 4. Run linter
@@ -41,49 +46,23 @@ npm run lint
 
 # 5. Build for production
 npm run build
-
-# 6. Preview the production build locally
-npm run preview
 ```
 
-## Architecture Notes
+## Architecture & State Notes
 
-- **Axios Data Loading (`src/services/songService.js`)**: `getSongs()` calls `axios.get('/songs.json')` on app mount inside `MusicProvider`, normalizes valid song records, and exposes loading/error/retry states.
-- **Normalized Playlist Storage (`localStorage`)**: Playlists are persisted under `auraloom:playlists:v1` as `{ id, name, songIds, createdAt, updatedAt }` via `useLocalStorage` wrapped in `try/catch`. Only `songIds` are stored so song metadata and playlist duration totals always derive from the loaded catalogue without data duplication.
-- **Shared State (`src/context/MusicContext.jsx` & `src/hooks/useMusic.js`)**: Keeps catalogue fetching, playlist persistence, filter state, modals, and simulated playback separated while remaining straightforward to explain.
-- **Reusable Components (`src/components/`)**:
-  - `Button`, `Input`, `Modal`, `EmptyState`, `GenreFilter`
-  - `SongRow` (shared across Listen, Library, and Playlist Detail)
-  - `PlaylistCard` (used in Playlists grid)
-  - `PlayerBar` (persistent simulated player docked above `MobileNav` on mobile)
-  - `TrackArtwork` (original CSS gradients + SVG waveform/loom motifs)
-  - `Sidebar`, `TopBar`, `MobileNav`, `PlaylistFormModal`, `ConfirmDeleteModal`, `AddToPlaylistModal`
+- **Axios Loader (`src/services/songService.js`)**: `getSongs()` fetches `/songs.json` via Axios and normalizes `id`, `title`, `artist`, `genre`, `duration`, and optional `coverArt`.
+- **Normalized Persistence (`src/hooks/useLocalStorage.js`, `src/context/MusicContext.jsx`)**: Persists `{ id, name, songIds, createdAt, updatedAt }` under `auraloom:playlists:v1` with `try/catch` and schema sanitization. All track details and runtime totals derive from `songsById`.
+- **Context-Aware Queue Playback**: Switching a playing track from a playlist queue to the catalogue queue updates `queueSource` cleanly without accidentally pausing playback; clicking the same track again in the same queue context toggles pause.
+- **Pure State Updates**: `addSongToPlaylist` and all helpers in `src/utils/playlistUtils.js` perform pure, immutable operations without mutating variables inside React state updaters.
 
-## Simulated Player Behavior & Assumptions
+## Simulated Player Limitation & Future Improvements
 
-1. **No Real Audio Streaming**: Playback is simulated with a 1-second interval timer against each song's `duration` in seconds and clearly labeled `Demo player` in `PlayerBar`. No `<audio>` element, backend, or authentication is used.
-2. **Queue Resolution**: Clicking Play in `ListenView` or `LibraryView` queues the currently visible track list; clicking Play or `Play all` inside a playlist queues that playlist's ordered `songIds`. Reordering or removing songs updates the live queue order immediately.
-3. **Empty Initial State**: On a fresh browser session, `auraloom:playlists:v1` initializes to `[]` so the user immediately sees the empty-state guidance and can weave their first playlist.
-4. **Case-Insensitive Uniqueness**: Playlist names are trimmed and validated case-insensitively (`Late Night` and `late night` are treated as duplicates; renaming a playlist to its own current name is allowed).
+- **Preview-Only Player**: `public/songs.json` contains metadata and local artwork only (no audio stream URLs). `PlayerBar` advances a 1-second timer to simulate playback progress and queue navigation and is labeled `Preview mode`.
+- **Next Improvements**: Connect `PlayerBar` to HTML5 `<audio>` preview URLs with scrubbing/volume controls, add optional drag-and-drop track reordering, add undo toasts after song removal, and replace `localStorage` with backend API sync.
 
-## What Could Be Improved Next
+## Repository & Deployment
 
-- **Real Audio Integration**: Connect `PlayerBar` to HTML5 `<audio>` preview URLs with an interactive seek slider and volume control.
-- **Drag-and-Drop Reordering**: Add pointer/keyboard drag-and-drop alongside the existing Move up / Move down controls.
-- **Undo Notifications**: Show a brief toast with an Undo action after removing a track or deleting a playlist.
-- **Keyboard Shortcuts**: Bind `Space` for Play/Pause and arrow keys for Next/Previous when focus is outside text inputs.
+- **GitHub Repository**: Local Git history only (`origin` remote not configured).
+- **Live Deployment**: Not deployed yet. Push to GitHub and deploy `dist/` on Vercel or Netlify (`npm run build`, output directory `dist`).
 
-## Repository & Deployment Status
-
-- **GitHub Repository**: Not pushed to a remote yet (`git remote` not configured in this local workspace).
-- **Live Deployment**: Not deployed yet. See manual deployment steps below.
-
-### Manual Deployment (Vercel / Netlify)
-
-1. Push the repository to GitHub (`git remote add origin <your-github-repo-url> && git push -u origin main`).
-2. Import the repository into **Vercel** or **Netlify**:
-   - **Build command**: `npm run build`
-   - **Output directory**: `dist`
-3. Verify the deployed live URL loads `/songs.json` and persists playlists across refreshes.
-
-See [CODE_WALKTHROUGH.md](./CODE_WALKTHROUGH.md) for a concise technical review-call explanation guide.
+See [CODE_WALKTHROUGH.md](./CODE_WALKTHROUGH.md) for review-call notes.
