@@ -188,6 +188,31 @@ describe('AURALoom Music Playlist Manager', () => {
     })
   })
 
+  it('navigates from Listen mood tile to filtered Library and from empty Playlist Detail back to Library', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await screen.findByText('Afterglow Avenue')
+
+    // Click Jazz mood tile on Listen view -> opens Song Library pre-filtered to Jazz
+    await user.click(screen.getByRole('button', { name: /Jazz/i }))
+    const main = screen.getByRole('main')
+    expect(within(main).getByRole('heading', { name: 'Song Library' })).toBeInTheDocument()
+    expect(within(main).getByText('Velvet Transit')).toBeInTheDocument()
+    expect(within(main).queryByText('Neon Monsoon')).not.toBeInTheDocument()
+
+    // Create an empty playlist and verify Browse Song Library route works
+    const sidebar = screen.getByRole('complementary', { name: 'Primary navigation' })
+    await user.click(within(sidebar).getByRole('button', { name: 'Create playlist' }))
+    const dialog = screen.getByRole('dialog')
+    await user.type(within(dialog).getByLabelText('Playlist name'), 'Quiet Hours')
+    await user.click(within(dialog).getByRole('button', { name: 'Create playlist' }))
+
+    await user.click(within(sidebar).getByRole('button', { name: /Quiet Hours/i }))
+    expect(within(main).getByText('Make room for a new mood.')).toBeInTheDocument()
+    await user.click(within(main).getByRole('button', { name: 'Browse Song Library' }))
+    expect(within(main).getByRole('heading', { name: 'Song Library' })).toBeInTheDocument()
+  })
+
   it('simulates Now Playing controls (Play, Pause, Next, Previous)', async () => {
     const user = userEvent.setup()
     render(<App />)
