@@ -1,16 +1,114 @@
 [
-  { "id": "s01", "title": "Afterglow Avenue", "artist": "Mira Sol", "genre": "Indie Pop", "duration": 214, "coverArt": "/artwork/s01.jpg" },
-  { "id": "s02", "title": "Neon Monsoon", "artist": "The Paper Satellites", "genre": "Electronic", "duration": 188, "coverArt": "/artwork/s02.jpg" },
-  { "id": "s03", "title": "Blue Hour Taxi", "artist": "Kairo Vale", "genre": "Synthwave", "duration": 241, "coverArt": "/artwork/s03.jpg" },
-  { "id": "s04", "title": "Halfway to Sunday", "artist": "Anya Rue", "genre": "R&B", "duration": 203, "coverArt": "/artwork/s04.jpg" },
-  { "id": "s05", "title": "Cobalt Skies", "artist": "Juniper Static", "genre": "Indie Rock", "duration": 229, "coverArt": "/artwork/s05.jpg" },
-  { "id": "s06", "title": "Quiet Machines", "artist": "North Arcade", "genre": "Ambient", "duration": 276, "coverArt": "/artwork/s06.jpg" },
-  { "id": "s07", "title": "Distant Signals", "artist": "Elio Grey", "genre": "Electronic", "duration": 196, "coverArt": "/artwork/s07.jpg" },
-  { "id": "s08", "title": "Mango Season", "artist": "Rhea & The Waves", "genre": "Pop", "duration": 182, "coverArt": "/artwork/s08.jpg" },
-  { "id": "s09", "title": "Velvet Transit", "artist": "Sora Fields", "genre": "Jazz", "duration": 248, "coverArt": "/artwork/s09.jpg" },
-  { "id": "s10", "title": "Midnight Postcard", "artist": "Luma Coast", "genre": "Lo-fi", "duration": 162, "coverArt": "/artwork/s10.jpg" },
-  { "id": "s11", "title": "Static Gardens", "artist": "Venn", "genre": "Alternative", "duration": 221, "coverArt": "/artwork/s11.jpg" },
-  { "id": "s12", "title": "Paper Moons", "artist": "Aya Bloom", "genre": "Acoustic", "duration": 207, "coverArt": "/artwork/s12.jpg" },
-  { "id": "s13", "title": "City in Slow Motion", "artist": "Niko West", "genre": "Hip-Hop", "duration": 193, "coverArt": "/artwork/s13.svg" },
-  { "id": "s14", "title": "Sunday Satellites", "artist": "Solar Arcade", "genre": "Dream Pop", "duration": 232, "coverArt": "/artwork/s14.svg" }
+  {
+    "id": "s01",
+    "title": "Afterglow Avenue",
+    "artist": "Mira Sol",
+    "genre": "Indie Pop",
+    "duration": 214,
+    "coverArt": "/artwork/s01.webp"
+  },
+  {
+    "id": "s02",
+    "title": "Neon Monsoon",
+    "artist": "The Paper Satellites",
+    "genre": "Electronic",
+    "duration": 188,
+    "coverArt": "/artwork/s02.webp"
+  },
+  {
+    "id": "s03",
+    "title": "Blue Hour Taxi",
+    "artist": "Kairo Vale",
+    "genre": "Synthwave",
+    "duration": 241,
+    "coverArt": "/artwork/s03.webp"
+  },
+  {
+    "id": "s04",
+    "title": "Halfway to Sunday",
+    "artist": "Anya Rue",
+    "genre": "R&B",
+    "duration": 203,
+    "coverArt": "/artwork/s04.webp"
+  },
+  {
+    "id": "s05",
+    "title": "Cobalt Skies",
+    "artist": "Juniper Static",
+    "genre": "Indie Rock",
+    "duration": 229,
+    "coverArt": "/artwork/s05.webp"
+  },
+  {
+    "id": "s06",
+    "title": "Quiet Machines",
+    "artist": "North Arcade",
+    "genre": "Ambient",
+    "duration": 276,
+    "coverArt": "/artwork/s06.webp"
+  },
+  {
+    "id": "s07",
+    "title": "Distant Signals",
+    "artist": "Elio Grey",
+    "genre": "Electronic",
+    "duration": 196,
+    "coverArt": "/artwork/s07.webp"
+  },
+  {
+    "id": "s08",
+    "title": "Mango Season",
+    "artist": "Rhea & The Waves",
+    "genre": "Pop",
+    "duration": 182,
+    "coverArt": "/artwork/s08.webp"
+  },
+  {
+    "id": "s09",
+    "title": "Velvet Transit",
+    "artist": "Sora Fields",
+    "genre": "Jazz",
+    "duration": 248,
+    "coverArt": "/artwork/s09.webp"
+  },
+  {
+    "id": "s10",
+    "title": "Midnight Postcard",
+    "artist": "Luma Coast",
+    "genre": "Lo-fi",
+    "duration": 162,
+    "coverArt": "/artwork/s10.webp"
+  },
+  {
+    "id": "s11",
+    "title": "Static Gardens",
+    "artist": "Venn",
+    "genre": "Alternative",
+    "duration": 221,
+    "coverArt": "/artwork/s11.webp"
+  },
+  {
+    "id": "s12",
+    "title": "Paper Moons",
+    "artist": "Aya Bloom",
+    "genre": "Acoustic",
+    "duration": 207,
+    "coverArt": "/artwork/s12.webp"
+  },
+  {
+    "id": "s13",
+    "title": "City in Slow Motion",
+    "artist": "Niko West",
+    "genre": "Hip-Hop",
+    "duration": 193,
+    "coverArt": "/artwork/s13.webp"
+  },
+  {
+    "id": "s14",
+    "title": "Sunday Satellites",
+    "artist": "Solar Arcade",
+    "genre": "Dream Pop",
+    "duration": 232,
+    "coverArt": "/artwork/s14.webp"
+  }
 ]
