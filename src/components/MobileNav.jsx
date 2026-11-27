@@ -1,5 +1,5 @@
 import { Disc3, Headphones, ListMusic } from 'lucide-react'
-import { useMusic } from '../context/MusicContext'
+import { useMusic } from '../hooks/useMusic'
 
 const MOBILE_TABS = [
   { id: 'listen', label: 'Listen', icon: Headphones },

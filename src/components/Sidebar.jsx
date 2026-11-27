@@ -1,5 +1,5 @@
 import { Disc3, Headphones, Library, ListMusic, Plus } from 'lucide-react'
-import { useMusic } from '../context/MusicContext'
+import { useMusic } from '../hooks/useMusic'
 import { formatPlaylistSummary } from '../utils/formatDuration'
 import { getPlaylistStats } from '../utils/playlistUtils'
 import { BrandLogo } from './BrandLogo'

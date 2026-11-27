@@ -1,5 +1,5 @@
 import { AlertCircle, ListPlus, RefreshCw, Search, SearchX } from 'lucide-react'
-import { useMusic } from '../context/MusicContext'
+import { useMusic } from '../hooks/useMusic'
 import { Button } from '../components/Button'
 import { EmptyState } from '../components/EmptyState'
 import { GenreFilter } from '../components/GenreFilter'

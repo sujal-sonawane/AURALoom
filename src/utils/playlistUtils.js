@@ -1,3 +1,5 @@
+export const PLAYLISTS_STORAGE_KEY = 'auraloom:playlists:v1'
+
 const MAX_PLAYLIST_NAME_LENGTH = 50
 
 export function generatePlaylistId() {

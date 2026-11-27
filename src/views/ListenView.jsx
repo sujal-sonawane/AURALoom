@@ -1,5 +1,5 @@
 import { ArrowRight, Compass, ListPlus, Plus } from 'lucide-react'
-import { useMusic } from '../context/MusicContext'
+import { useMusic } from '../hooks/useMusic'
 import { Button } from '../components/Button'
 import { EmptyState } from '../components/EmptyState'
 import { SongRow } from '../components/SongRow'

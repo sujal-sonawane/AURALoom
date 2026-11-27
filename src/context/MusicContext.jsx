@@ -1,7 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocalStorage } from '../hooks/useLocalStorage'
+import { MusicContext } from '../hooks/useMusic'
 import { getSongs } from '../services/songService'
 import {
+  PLAYLISTS_STORAGE_KEY,
   addSongToPlaylistRecord,
   createPlaylistRecord,
   extractGenres,
@@ -11,8 +13,6 @@ import {
   reorderPlaylistSongsRecord,
   validatePlaylistName,
 } from '../utils/playlistUtils'
-
-export const PLAYLISTS_STORAGE_KEY = 'auraloom:playlists:v1'
 
 function sanitizeStoredPlaylists(parsed) {
   if (!Array.isArray(parsed)) {
@@ -36,8 +36,6 @@ function sanitizeStoredPlaylists(parsed) {
       updatedAt: playlist.updatedAt || new Date().toISOString(),
     }))
 }
-
-const MusicContext = createContext(null)
 
 /**
  * Shared state provider for song catalogue, playlists, navigation, modals, and demo player.
@@ -98,6 +96,21 @@ export function MusicProvider({ children }) {
     sanitizeStoredPlaylists,
   )
 
+  // Library filters (declared before navigation callbacks that update them)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [selectedGenre, setSelectedGenre] = useState('All genres')
+
+  const genres = useMemo(() => extractGenres(songs), [songs])
+  const filteredSongs = useMemo(
+    () => filterSongs(songs, searchQuery, selectedGenre),
+    [songs, searchQuery, selectedGenre],
+  )
+
+  const resetFilters = useCallback(() => {
+    setSearchQuery('')
+    setSelectedGenre('All genres')
+  }, [])
+
   // Client-side navigation
   const [activeView, setActiveView] = useState('listen')
   const [selectedPlaylistId, setSelectedPlaylistId] = useState(null)
@@ -124,21 +137,6 @@ export function MusicProvider({ children }) {
   const openPlaylist = useCallback((playlistId) => {
     setSelectedPlaylistId(playlistId)
     setActiveView('playlist-detail')
-  }, [])
-
-  // Library filters
-  const [searchQuery, setSearchQuery] = useState('')
-  const [selectedGenre, setSelectedGenre] = useState('All genres')
-
-  const genres = useMemo(() => extractGenres(songs), [songs])
-  const filteredSongs = useMemo(
-    () => filterSongs(songs, searchQuery, selectedGenre),
-    [songs, searchQuery, selectedGenre],
-  )
-
-  const resetFilters = useCallback(() => {
-    setSearchQuery('')
-    setSelectedGenre('All genres')
   }, [])
 
   // Playlist CRUD
@@ -478,12 +476,4 @@ export function MusicProvider({ children }) {
   }
 
   return <MusicContext.Provider value={value}>{children}</MusicContext.Provider>
-}
-
-export function useMusic() {
-  const context = useContext(MusicContext)
-  if (!context) {
-    throw new Error('useMusic must be used within a MusicProvider.')
-  }
-  return context
 }

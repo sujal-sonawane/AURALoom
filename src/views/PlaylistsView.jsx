@@ -1,5 +1,5 @@
 import { ListMusic, Plus } from 'lucide-react'
-import { useMusic } from '../context/MusicContext'
+import { useMusic } from '../hooks/useMusic'
 import { getPlaylistStats } from '../utils/playlistUtils'
 import { Button } from '../components/Button'
 import { EmptyState } from '../components/EmptyState'

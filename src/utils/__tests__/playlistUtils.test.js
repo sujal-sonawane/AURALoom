@@ -1,83 +1,100 @@
 import { describe, expect, it } from 'vitest'
-import { formatDuration, formatPlaylistSummary } from '../formatters'
 import {
-  addSongToPlaylist,
-  createPlaylist,
+  formatPlaylistDuration,
+  formatPlaylistSummary,
+  formatSongDuration,
+} from '../formatDuration'
+import {
+  addSongToPlaylistRecord,
+  createPlaylistRecord,
   extractGenres,
   filterSongs,
-  getPlaylistDetails,
-  removeSongFromPlaylist,
-  reorderPlaylistSongs,
+  getPlaylistStats,
+  hasSongInPlaylist,
+  removeSongFromPlaylistRecord,
+  renamePlaylistRecord,
+  reorderPlaylistSongsRecord,
   validatePlaylistName,
 } from '../playlistUtils'
 
-describe('formatters', () => {
-  it('formats seconds into mm:ss', () => {
-    expect(formatDuration(0)).toBe('00:00')
-    expect(formatDuration(65)).toBe('01:05')
-    expect(formatDuration(224)).toBe('03:44')
-    expect(formatDuration(-5)).toBe('00:00')
-    expect(formatDuration(Number.NaN)).toBe('00:00')
+describe('formatDuration', () => {
+  it('formats song duration into mm:ss', () => {
+    expect(formatSongDuration(0)).toBe('00:00')
+    expect(formatSongDuration(65)).toBe('01:05')
+    expect(formatSongDuration(214)).toBe('03:34')
+    expect(formatSongDuration(-10)).toBe('00:00')
+    expect(formatSongDuration(Number.NaN)).toBe('00:00')
   })
 
-  it('formats playlist summary counts and minutes', () => {
+  it('formats playlist duration including hour rollups and summaries', () => {
+    expect(formatPlaylistDuration(0)).toBe('0 min')
+    expect(formatPlaylistDuration(45)).toBe('< 1 min')
+    expect(formatPlaylistDuration(1920)).toBe('32 min')
+    expect(formatPlaylistDuration(4320)).toBe('1 hr 12 min')
+    expect(formatPlaylistDuration(3600)).toBe('1 hr')
+
     expect(formatPlaylistSummary(0, 0)).toBe('0 songs · 0 min')
-    expect(formatPlaylistSummary(1, 45)).toBe('1 song · < 1 min')
-    expect(formatPlaylistSummary(1, 240)).toBe('1 song · 4 min')
+    expect(formatPlaylistSummary(1, 214)).toBe('1 song · 4 min')
     expect(formatPlaylistSummary(8, 1920)).toBe('8 songs · 32 min')
   })
 })
 
 describe('playlistUtils', () => {
   const existing = [
-    { id: 'pl-1', name: 'Chill Vibes', songIds: ['s1', 's2'] },
-    { id: 'pl-2', name: 'Workout', songIds: [] },
+    createPlaylistRecord('After Hours', ['s01', 's02']),
+    createPlaylistRecord('Morning Coffee', []),
   ]
 
   it('validates required and case-insensitively unique playlist names', () => {
     expect(validatePlaylistName('', existing)).toBe('Playlist name is required.')
     expect(validatePlaylistName('   ', existing)).toBe('Playlist name is required.')
-    expect(validatePlaylistName('chill vibes', existing)).toBe(
+    expect(validatePlaylistName('after hours', existing)).toBe(
       'A playlist with this name already exists.',
     )
-    expect(validatePlaylistName('Chill Vibes', existing, 'pl-1')).toBe('')
-    expect(validatePlaylistName('a'.repeat(51), existing)).toContain('50 characters')
-    expect(validatePlaylistName('Night Drive', existing)).toBe('')
+    expect(validatePlaylistName('After Hours', existing, existing[0].id)).toBe('')
+    expect(validatePlaylistName('x'.repeat(51), existing)).toContain('50 characters')
+    expect(validatePlaylistName('Solar Drift', existing)).toBe('')
   })
 
-  it('prevents duplicate songs when adding to a playlist', () => {
-    const playlist = createPlaylist('Roadtrip', ['s1'])
-    const afterFirstAdd = addSongToPlaylist(playlist, 's2')
-    expect(afterFirstAdd.songIds).toEqual(['s1', 's2'])
+  it('prevents duplicate song IDs and updates timestamps immutably', () => {
+    const playlist = createPlaylistRecord('Test Mix', ['s01'])
+    expect(hasSongInPlaylist(playlist, 's01')).toBe(true)
+    expect(hasSongInPlaylist(playlist, 's02')).toBe(false)
 
-    const afterDuplicateAdd = addSongToPlaylist(afterFirstAdd, 's2')
-    expect(afterDuplicateAdd.songIds).toEqual(['s1', 's2'])
-    expect(afterDuplicateAdd).toBe(afterFirstAdd)
+    const updated = addSongToPlaylistRecord(playlist, 's02')
+    expect(updated.songIds).toEqual(['s01', 's02'])
+    expect(playlist.songIds).toEqual(['s01'])
+
+    const duplicateAttempt = addSongToPlaylistRecord(updated, 's02')
+    expect(duplicateAttempt).toBe(updated)
   })
 
-  it('removes and reorders songs safely', () => {
-    const playlist = { id: 'pl-1', name: 'Test', songIds: ['s1', 's2', 's3'] }
-    expect(reorderPlaylistSongs(playlist, 0, 2).songIds).toEqual(['s2', 's3', 's1'])
-    expect(reorderPlaylistSongs(playlist, 2, 1).songIds).toEqual(['s1', 's3', 's2'])
-    expect(reorderPlaylistSongs(playlist, 0, -1).songIds).toEqual(['s1', 's2', 's3'])
-    expect(removeSongFromPlaylist(playlist, 's2').songIds).toEqual(['s1', 's3'])
+  it('renames, removes, and reorders songs cleanly', () => {
+    const playlist = createPlaylistRecord('Original', ['s01', 's02', 's03'])
+    const renamed = renamePlaylistRecord(playlist, '  Renamed Mix  ')
+    expect(renamed.name).toBe('Renamed Mix')
+    expect(renamed.songIds).toEqual(['s01', 's02', 's03'])
+
+    const reordered = reorderPlaylistSongsRecord(renamed, 0, 2)
+    expect(reordered.songIds).toEqual(['s02', 's03', 's01'])
+    expect(reorderPlaylistSongsRecord(reordered, 0, -1).songIds).toEqual(['s02', 's03', 's01'])
+
+    const removed = removeSongFromPlaylistRecord(reordered, 's03')
+    expect(removed.songIds).toEqual(['s02', 's01'])
   })
 
-  it('filters songs by search query and genre', () => {
+  it('computes playlist stats and filters songs by search and genre', () => {
     const songs = [
-      { id: '1', title: 'Neon Horizon', artist: 'Mina Vance', genre: 'Synthwave', duration: 224 },
-      { id: '2', title: 'Warm Vinyl', artist: 'Koda Tape', genre: 'Lo-Fi', duration: 178 },
+      { id: 's01', title: 'Afterglow Avenue', artist: 'Mira Sol', genre: 'Indie Pop', duration: 214 },
+      { id: 's09', title: 'Velvet Transit', artist: 'Sora Fields', genre: 'Jazz', duration: 248 },
     ]
-    expect(extractGenres(songs)).toEqual(['All', 'Lo-Fi', 'Synthwave'])
-    expect(filterSongs(songs, 'mina', 'All')).toHaveLength(1)
-    expect(filterSongs(songs, '', 'Lo-Fi')).toHaveLength(1)
-    expect(filterSongs(songs, 'mina', 'Lo-Fi')).toHaveLength(0)
+    expect(extractGenres(songs)).toEqual(['All genres', 'Indie Pop', 'Jazz'])
+    expect(filterSongs(songs, 'mira', 'All genres')).toHaveLength(1)
+    expect(filterSongs(songs, '', 'Jazz')).toHaveLength(1)
+    expect(filterSongs(songs, 'mira', 'Jazz')).toHaveLength(0)
 
-    const details = getPlaylistDetails(
-      { id: 'p', name: 'Mix', songIds: ['1', '2', 'missing'] },
-      { 1: songs[0], 2: songs[1] },
-    )
-    expect(details.songCount).toBe(2)
-    expect(details.totalSeconds).toBe(402)
+    const stats = getPlaylistStats({ id: 'pl', name: 'Mix', songIds: ['s01', 's09', 'unknown'] }, songs)
+    expect(stats.songCount).toBe(2)
+    expect(stats.totalSeconds).toBe(462)
   })
 })

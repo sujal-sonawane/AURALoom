@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowLeft, ArrowUp, ListMusic, Pencil, Play, Trash2, X } from 'lucide-react'
-import { useMusic } from '../context/MusicContext'
+import { useMusic } from '../hooks/useMusic'
 import { formatPlaylistSummary } from '../utils/formatDuration'
 import { getPlaylistStats } from '../utils/playlistUtils'
 import { Button } from '../components/Button'
