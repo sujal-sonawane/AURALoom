@@ -54,7 +54,7 @@ function PlaylistFormBody({
         ref={inputRef}
         id="playlist-name-input"
         label="Playlist name"
-        placeholder="e.g. Late Night Frequency"
+        placeholder="e.g. Made for late hours"
         value={name}
         onChange={handleChange}
         onClear={() => {
@@ -90,7 +90,7 @@ export function PlaylistFormModal({
       description={
         isRename
           ? 'Keep your track order while giving this playlist a new name.'
-          : 'Name your mood. Playlist names must be unique.'
+          : 'Playlist names are required and must be unique.'
       }
       footer={
         <>

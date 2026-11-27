@@ -1,5 +1,5 @@
 /**
- * Genre filter chips derived dynamically from the loaded song catalogue.
+ * Restrained genre filter tabs derived dynamically from the loaded song catalogue.
  */
 export function GenreFilter({ genres, selectedGenre, onSelectGenre }) {
   if (!genres || genres.length <= 1) return null
@@ -14,10 +14,10 @@ export function GenreFilter({ genres, selectedGenre, onSelectGenre }) {
             type="button"
             onClick={() => onSelectGenre(genre)}
             aria-pressed={isSelected}
-            className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF765E] ${
+            className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
               isSelected
-                ? 'border-[#FF765E]/50 bg-[#FF765E] text-[#101116] font-semibold'
-                : 'border-[rgba(245,242,236,0.10)] bg-[#191B23] text-[#A8AAB5] hover:border-[rgba(245,242,236,0.22)] hover:text-[#F5F2EC]'
+                ? 'border-accent bg-accent text-ink font-semibold'
+                : 'border-hairline bg-transparent text-muted hover:border-hairline-strong hover:text-bone'
             }`}
           >
             {genre}

@@ -1,4 +1,4 @@
-import { AlertCircle, ListPlus, RefreshCw, Search, SearchX } from 'lucide-react'
+import { AlertCircle, Clock3, ListPlus, RefreshCw, Search, SearchX } from 'lucide-react'
 import { useMusic } from '../hooks/useMusic'
 import { Button } from '../components/Button'
 import { EmptyState } from '../components/EmptyState'
@@ -8,19 +8,16 @@ import { SongRow } from '../components/SongRow'
 
 function LibrarySkeleton() {
   return (
-    <div className="space-y-2" role="status" aria-label="Loading songs">
+    <div className="divide-y divide-hairline border-y border-hairline" role="status" aria-label="Loading tracks">
       {Array.from({ length: 6 }).map((_, index) => (
-        <div
-          key={index}
-          className="flex items-center gap-3 rounded-xl border border-[rgba(245,242,236,0.08)] bg-[#191B23] px-4 py-3 animate-pulse"
-        >
-          <div className="h-10 w-10 shrink-0 rounded-lg bg-[#232632]" />
+        <div key={index} className="flex items-center gap-3.5 px-3 py-3 animate-pulse">
+          <div className="h-11 w-11 shrink-0 rounded-md bg-surface-raised" />
           <div className="flex-1 space-y-2 min-w-0">
-            <div className="h-3.5 w-2/5 rounded bg-[#232632]" />
-            <div className="h-3 w-1/4 rounded bg-[#232632]" />
+            <div className="h-3.5 w-2/5 rounded bg-surface-raised" />
+            <div className="h-3 w-1/4 rounded bg-surface" />
           </div>
-          <div className="h-3.5 w-10 rounded bg-[#232632]" />
-          <div className="h-8 w-16 rounded-lg bg-[#232632]" />
+          <div className="h-3.5 w-10 rounded bg-surface-raised" />
+          <div className="h-8 w-16 rounded-md bg-surface-raised" />
         </div>
       ))}
     </div>
@@ -28,7 +25,7 @@ function LibrarySkeleton() {
 }
 
 /**
- * Searchable and genre-filterable Song Library view loaded from public/songs.json.
+ * Hairline-separated record catalogue view with unified search and genre toolbar.
  */
 export function LibraryView() {
   const {
@@ -47,39 +44,38 @@ export function LibraryView() {
     openAddToPlaylistModal,
     currentSongId,
     isPlaying,
+    queueSource,
     playSongFromLibrary,
   } = useMusic()
 
   const hasFilters = Boolean(searchQuery.trim()) || selectedGenre !== 'All genres'
   const visibleIds = filteredSongs.map((song) => song.id)
   const queueLabel =
-    selectedGenre === 'All genres' ? 'Song Library' : `${selectedGenre} · Library`
+    selectedGenre === 'All genres' ? 'Catalogue' : `${selectedGenre} · Catalogue`
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div>
-          <h1 className="font-editorial text-2xl font-bold text-[#F5F2EC] sm:text-3xl">
-            Song Library
-          </h1>
-          <p className="mt-1 text-xs text-[#A8AAB5] sm:text-sm">
-            Search the full studio catalogue by title, artist, or genre.
+          <h1 className="text-2xl font-bold tracking-tight text-bone sm:text-3xl">Catalogue</h1>
+          <p className="mt-1 text-xs text-muted sm:text-sm">
+            Explore every release and add tracks to your playlists.
           </p>
         </div>
 
         {!isLoading && !loadError && (
-          <span className="rounded-lg border border-[rgba(245,242,236,0.10)] bg-[#191B23] px-3 py-1 font-mono text-xs text-[#A8AAB5] tabular-nums">
+          <span className="font-mono text-xs text-muted tabular-nums">
             {hasFilters ? `${filteredSongs.length} of ${songs.length}` : `${songs.length} tracks`}
           </span>
         )}
       </div>
 
-      {/* Search & Genre Filters */}
-      <div className="space-y-3 rounded-2xl border border-[rgba(245,242,236,0.10)] bg-[#191B23]/70 p-3.5 sm:p-4">
+      {/* Unified Search & Genre Toolbar */}
+      <div className="space-y-3 border-b border-hairline pb-5">
         <Input
           id="song-library-search"
           leftIcon={Search}
-          placeholder="Search title, artist, or genre..."
+          placeholder="Search by title, artist, or genre..."
           value={searchQuery}
           onChange={(event) => setSearchQuery(event.target.value)}
           onClear={() => setSearchQuery('')}
@@ -93,7 +89,7 @@ export function LibraryView() {
         />
       </div>
 
-      {/* Catalogue States */}
+      {/* Track List */}
       {isLoading ? (
         <LibrarySkeleton />
       ) : loadError ? (
@@ -112,11 +108,11 @@ export function LibraryView() {
       ) : filteredSongs.length === 0 ? (
         <EmptyState
           icon={SearchX}
-          title="Nothing in this frequency yet."
+          title="No tracks match your filters"
           description={
             hasFilters
-              ? 'No songs matched your current search and genre combination.'
-              : 'The song catalogue appears to be empty.'
+              ? 'Try another search query or reset the active genre filter.'
+              : 'No tracks were found in the catalogue.'
           }
           action={
             hasFilters ? (
@@ -127,36 +123,57 @@ export function LibraryView() {
           }
         />
       ) : (
-        <div className="space-y-2">
-          {filteredSongs.map((song) => {
-            const playlistMembershipCount = playlists.filter((playlist) =>
-              playlist.songIds.includes(song.id),
-            ).length
+        <div>
+          <div
+            className="hidden items-center justify-between border-b border-hairline px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-muted sm:flex"
+            aria-hidden="true"
+          >
+            <div className="flex items-center gap-3.5">
+              <span className="w-6 text-right">#</span>
+              <span>Track</span>
+            </div>
+            <div className="flex items-center gap-3 pr-24">
+              <Clock3 className="h-3.5 w-3.5" />
+            </div>
+          </div>
 
-            return (
-              <SongRow
-                key={song.id}
-                song={song}
-                isActiveTrack={currentSongId === song.id}
-                isPlaying={isPlaying}
-                onPlay={(selected) => playSongFromLibrary(selected.id, visibleIds, queueLabel)}
-                actions={
-                  <Button
-                    variant={playlistMembershipCount > 0 ? 'subtle' : 'secondary'}
-                    size="sm"
-                    onClick={() => openAddToPlaylistModal(song)}
-                    aria-label={`Add ${song.title} to playlist`}
-                    title="Choose a playlist"
-                  >
-                    <ListPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span className="hidden sm:inline">
-                      {playlistMembershipCount > 0 ? `In ${playlistMembershipCount}` : 'Add'}
-                    </span>
-                  </Button>
-                }
-              />
-            )
-          })}
+          <div className="divide-y divide-hairline border-b border-hairline">
+            {filteredSongs.map((song, index) => {
+              const playlistMembershipCount = playlists.filter((playlist) =>
+                playlist.songIds.includes(song.id),
+              ).length
+
+              return (
+                <SongRow
+                  key={song.id}
+                  song={song}
+                  index={index}
+                  showTrackNumber
+                  isActiveTrack={currentSongId === song.id}
+                  isPlaying={
+                    isPlaying &&
+                    queueSource.type === 'library' &&
+                    queueSource.label === queueLabel
+                  }
+                  onPlay={(selected) => playSongFromLibrary(selected.id, visibleIds, queueLabel)}
+                  actions={
+                    <Button
+                      variant={playlistMembershipCount > 0 ? 'subtle' : 'secondary'}
+                      size="sm"
+                      onClick={() => openAddToPlaylistModal(song)}
+                      aria-label={`Add ${song.title} to playlist`}
+                      title="Choose a playlist"
+                    >
+                      <ListPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span className="hidden sm:inline">
+                        {playlistMembershipCount > 0 ? `In ${playlistMembershipCount}` : 'Add'}
+                      </span>
+                    </Button>
+                  }
+                />
+              )
+            })}
+          </div>
         </div>
       )}
     </div>

@@ -52,14 +52,14 @@ function AppShell() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#101116] text-[#F5F2EC]">
+    <div className="min-h-screen flex flex-col bg-ink text-bone">
       <div className="flex flex-1 min-h-0">
         <Sidebar />
 
         <div className="flex flex-1 flex-col min-w-0">
           <TopBar />
 
-          <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-5 pb-40 sm:px-6 md:px-8 md:py-7 md:pb-28">
+          <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 pb-40 sm:px-6 md:px-10 md:py-8 md:pb-28">
             {activeView === 'listen' && <ListenView />}
             {activeView === 'library' && <LibraryView />}
             {activeView === 'playlists' && <PlaylistsView />}
@@ -68,7 +68,7 @@ function AppShell() {
         </div>
       </div>
 
-      {/* Unified bottom dock keeps PlayerBar and MobileNav cleanly stacked without overlap */}
+      {/* Unified bottom dock keeps PlayerBar and MobileNav cleanly stacked */}
       <div className="fixed inset-x-0 bottom-0 z-40">
         <PlayerBar
           currentSong={currentSong}
@@ -104,6 +104,7 @@ function AppShell() {
       <AddToPlaylistModal
         song={addModalSong}
         playlists={playlists}
+        songsById={songsById}
         onClose={closeAddToPlaylistModal}
         onAddSongToPlaylist={addSongToPlaylist}
         onCreatePlaylistWithSong={(name, songId) => createPlaylist(name, [songId])}

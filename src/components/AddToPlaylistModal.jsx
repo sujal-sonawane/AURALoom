@@ -1,15 +1,16 @@
 import { useState } from 'react'
 import { Check, ListMusic, Plus } from 'lucide-react'
 import { formatSongDuration } from '../utils/formatDuration'
-import { hasSongInPlaylist, validatePlaylistName } from '../utils/playlistUtils'
+import { getPlaylistStats, hasSongInPlaylist, validatePlaylistName } from '../utils/playlistUtils'
 import { Button } from './Button'
 import { Input } from './Input'
 import { Modal } from './Modal'
-import { TrackArtwork } from './TrackArtwork'
+import { PlaylistCollage } from './TrackArtwork'
 
 function AddToPlaylistBody({
   song,
   playlists,
+  songsById,
   onClose,
   onAddSongToPlaylist,
   onCreatePlaylistWithSong,
@@ -39,9 +40,10 @@ function AddToPlaylistBody({
   return (
     <div className="space-y-4">
       {playlists.length > 0 ? (
-        <div className="max-h-56 space-y-2 overflow-y-auto pr-1 aural-scrollbar">
+        <div className="max-h-60 divide-y divide-hairline overflow-y-auto border-y border-hairline aural-scrollbar">
           {playlists.map((playlist) => {
             const alreadyInPlaylist = hasSongInPlaylist(playlist, song.id)
+            const { songs } = getPlaylistStats(playlist, songsById)
 
             return (
               <button
@@ -49,17 +51,17 @@ function AddToPlaylistBody({
                 type="button"
                 disabled={alreadyInPlaylist}
                 onClick={() => onAddSongToPlaylist(playlist.id, song.id)}
-                className={`flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors ${
+                className={`flex w-full items-center justify-between gap-3 px-2 py-2.5 text-left transition-colors ${
                   alreadyInPlaylist
-                    ? 'border-[#A8D5C2]/30 bg-[#A8D5C2]/10 text-[#F5F2EC] cursor-not-allowed'
-                    : 'border-[rgba(245,242,236,0.10)] bg-[#232632] text-[#F5F2EC] hover:border-[#FF765E]/50 cursor-pointer'
+                    ? 'opacity-65 cursor-not-allowed'
+                    : 'hover:bg-surface-raised cursor-pointer'
                 }`}
               >
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <TrackArtwork seed={`${playlist.id}-${playlist.name}`} size="sm" />
+                <div className="flex min-w-0 items-center gap-3">
+                  <PlaylistCollage songs={songs} size="xs" />
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold">{playlist.name}</p>
-                    <p className="text-xs text-[#A8AAB5]">
+                    <p className="truncate text-sm font-medium text-bone">{playlist.name}</p>
+                    <p className="text-xs text-muted">
                       {playlist.songIds.length}{' '}
                       {playlist.songIds.length === 1 ? 'song' : 'songs'}
                     </p>
@@ -67,12 +69,12 @@ function AddToPlaylistBody({
                 </div>
 
                 {alreadyInPlaylist ? (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#A8D5C2]/20 px-2.5 py-1 text-xs font-semibold text-[#A8D5C2]">
+                  <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-accent">
                     <Check className="h-3.5 w-3.5" aria-hidden="true" />
                     Added
                   </span>
                 ) : (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[rgba(245,242,236,0.12)] bg-[#191B23] px-2.5 py-1 text-xs font-medium text-[#F5F2EC]">
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-hairline px-2.5 py-1 text-xs font-medium text-bone">
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                     Add
                   </span>
@@ -82,25 +84,21 @@ function AddToPlaylistBody({
           })}
         </div>
       ) : (
-        <div className="flex flex-col items-center rounded-xl border border-[rgba(245,242,236,0.10)] bg-[#232632]/70 p-4 text-center">
-          <ListMusic className="mb-2 h-5 w-5 text-[#B8A6FF]" aria-hidden="true" />
-          <p className="text-xs font-medium text-[#F5F2EC]">No playlists yet</p>
-          <p className="mt-0.5 text-xs text-[#A8AAB5]">
+        <div className="flex flex-col items-center rounded-lg border border-hairline bg-ink/50 p-4 text-center">
+          <ListMusic className="mb-2 h-5 w-5 text-muted" aria-hidden="true" />
+          <p className="text-xs font-medium text-bone">No playlists yet</p>
+          <p className="mt-0.5 text-xs text-muted">
             Create your first playlist below to save &ldquo;{song.title}&rdquo;.
           </p>
         </div>
       )}
 
-      <form
-        onSubmit={handleCreateAndAdd}
-        className="border-t border-[rgba(245,242,236,0.08)] pt-3.5"
-        noValidate
-      >
+      <form onSubmit={handleCreateAndAdd} className="pt-1" noValidate>
         <div className="flex items-start gap-2">
           <Input
             id="quick-create-playlist-input"
             label={playlists.length === 0 ? 'Create playlist' : 'Or create a new playlist'}
-            placeholder="e.g. Midnight Signal"
+            placeholder="e.g. Late Hours"
             value={newName}
             onChange={(event) => {
               setNewName(event.target.value)
@@ -125,6 +123,7 @@ function AddToPlaylistBody({
 export function AddToPlaylistModal({
   song,
   playlists,
+  songsById = {},
   onClose,
   onAddSongToPlaylist,
   onCreatePlaylistWithSong,
@@ -150,6 +149,7 @@ export function AddToPlaylistModal({
           key={song.id}
           song={song}
           playlists={playlists}
+          songsById={songsById}
           onClose={onClose}
           onAddSongToPlaylist={onAddSongToPlaylist}
           onCreatePlaylistWithSong={onCreatePlaylistWithSong}

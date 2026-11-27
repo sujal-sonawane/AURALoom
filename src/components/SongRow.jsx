@@ -1,11 +1,10 @@
 import { Pause, Play } from 'lucide-react'
-import { getGenreStyle } from '../constants/genres'
 import { formatSongDuration } from '../utils/formatDuration'
 import { Button } from './Button'
 import { TrackArtwork } from './TrackArtwork'
 
 /**
- * Reusable song row shared across Listen, Song Library, and Playlist Detail views.
+ * Clean hairline-separated track row shared across Listen, Catalogue, and Playlist Detail.
  */
 export function SongRow({
   song,
@@ -16,66 +15,62 @@ export function SongRow({
   onPlay,
   actions,
 }) {
-  const genreBadge = getGenreStyle(song.genre)
-
   return (
     <div
-      className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 transition-colors min-w-0 sm:gap-3.5 sm:px-4 ${
-        isActiveTrack
-          ? 'border-[#FF765E]/40 bg-[#232632]'
-          : 'border-[rgba(245,242,236,0.08)] bg-[#191B23] hover:border-[rgba(245,242,236,0.16)] hover:bg-[#232632]/75'
+      className={`group flex items-center gap-2.5 px-2 py-2.5 transition-colors min-w-0 sm:gap-3.5 sm:px-3 ${
+        isActiveTrack ? 'bg-surface' : 'hover:bg-surface/65'
       }`}
     >
       {showTrackNumber && typeof index === 'number' && (
         <span
-          className={`hidden w-5 shrink-0 text-center font-mono text-xs tabular-nums sm:inline-block ${
-            isActiveTrack ? 'text-[#FF765E] font-semibold' : 'text-[#A8AAB5]'
+          className={`hidden w-6 shrink-0 text-right font-mono text-xs tabular-nums sm:inline-block ${
+            isActiveTrack ? 'text-accent font-medium' : 'text-muted'
           }`}
         >
-          {index + 1}
+          {String(index + 1).padStart(2, '0')}
         </span>
       )}
 
-      <TrackArtwork seed={`${song.id}-${song.title}`} size="sm" />
+      <TrackArtwork song={song} size="sm" />
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2 min-w-0">
           <p
-            className={`truncate text-sm font-semibold ${
-              isActiveTrack ? 'text-[#FF765E]' : 'text-[#F5F2EC]'
+            className={`truncate text-sm font-medium ${
+              isActiveTrack ? 'text-accent' : 'text-bone'
             }`}
           >
             {song.title}
           </p>
           {isActiveTrack && isPlaying && (
             <span className="flex shrink-0 items-end gap-0.5 h-3" aria-hidden="true">
-              <span className="w-0.5 h-full rounded-full bg-[#FF765E] freq-bar" />
-              <span className="w-0.5 h-full rounded-full bg-[#B8A6FF] freq-bar freq-bar-2" />
-              <span className="w-0.5 h-full rounded-full bg-[#A8D5C2] freq-bar freq-bar-3" />
+              <span className="w-0.5 h-full bg-accent level-bar" />
+              <span className="w-0.5 h-full bg-accent level-bar level-bar-2" />
+              <span className="w-0.5 h-full bg-accent level-bar level-bar-3" />
             </span>
           )}
         </div>
-        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
-          <span className="truncate text-xs text-[#A8AAB5]">{song.artist}</span>
-          <span
-            className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-medium leading-none ${genreBadge}`}
-          >
-            {song.genre}
+        <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted min-w-0">
+          <span className="truncate">{song.artist}</span>
+          <span aria-hidden="true" className="shrink-0 opacity-50">
+            ·
           </span>
+          <span className="shrink-0 truncate">{song.genre}</span>
         </div>
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
-        <span className="font-mono text-xs text-[#A8AAB5] tabular-nums">
+        <span className="font-mono text-xs text-muted tabular-nums">
           {formatSongDuration(song.duration)}
         </span>
 
         <Button
-          variant={isActiveTrack ? 'primary' : 'secondary'}
+          variant={isActiveTrack ? 'primary' : 'ghost'}
           size="icon-sm"
           onClick={() => onPlay?.(song)}
           aria-label={isActiveTrack && isPlaying ? `Pause ${song.title}` : `Play ${song.title}`}
           title={isActiveTrack && isPlaying ? 'Pause' : 'Play'}
+          className={isActiveTrack ? '' : 'text-bone/80 hover:text-bone'}
         >
           {isActiveTrack && isPlaying ? (
             <Pause className="h-3.5 w-3.5 fill-current" aria-hidden="true" />

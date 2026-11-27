@@ -1,13 +1,14 @@
-import { ArrowUpRight, Pencil, Trash2 } from 'lucide-react'
+import { Pencil, Trash2 } from 'lucide-react'
 import { formatPlaylistSummary } from '../utils/formatDuration'
 import { Button } from './Button'
-import { TrackArtwork } from './TrackArtwork'
+import { PlaylistCollage } from './TrackArtwork'
 
 /**
- * Reusable playlist card displaying woven artwork, title, track count, total duration, and actions.
+ * Editorial playlist tile anchored by a 2x2 collage of its first four tracks.
  */
 export function PlaylistCard({
   playlist,
+  songs = [],
   songCount,
   totalSeconds,
   isSelected = false,
@@ -18,39 +19,38 @@ export function PlaylistCard({
   const summary = formatPlaylistSummary(songCount, totalSeconds)
 
   return (
-    <article
-      className={`group flex flex-col justify-between gap-3 rounded-2xl border p-4 transition-colors min-w-0 ${
-        isSelected
-          ? 'border-[#FF765E]/50 bg-[#232632]'
-          : 'border-[rgba(245,242,236,0.10)] bg-[#191B23] hover:border-[rgba(245,242,236,0.22)]'
-      }`}
-    >
+    <article className="group flex flex-col gap-3 min-w-0">
       <button
         type="button"
         onClick={() => onOpen(playlist.id)}
-        className="flex items-start gap-3.5 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF765E] rounded-xl min-w-0"
+        className="block w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg"
       >
-        <TrackArtwork seed={`${playlist.id}-${playlist.name}`} size="lg" />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="truncate font-editorial text-base font-semibold text-[#F5F2EC] group-hover:text-[#FF765E] transition-colors">
-              {playlist.name}
-            </h3>
-            <ArrowUpRight
-              className="h-4 w-4 shrink-0 text-[#A8AAB5] opacity-70 group-hover:opacity-100 group-hover:text-[#FF765E]"
-              aria-hidden="true"
-            />
-          </div>
-          <p className="mt-1 text-xs text-[#A8AAB5] tabular-nums">{summary}</p>
-        </div>
+        <PlaylistCollage
+          songs={songs}
+          size="square"
+          className={`transition-transform duration-200 group-hover:opacity-95 ${
+            isSelected ? 'ring-2 ring-accent ring-offset-2 ring-offset-ink' : ''
+          }`}
+        />
       </button>
 
-      <div className="flex items-center justify-between gap-2 border-t border-[rgba(245,242,236,0.08)] pt-3">
-        <Button variant="ghost" size="xs" onClick={() => onOpen(playlist.id)}>
-          Open playlist
-        </Button>
+      <div className="flex items-start justify-between gap-2 min-w-0">
+        <button
+          type="button"
+          onClick={() => onOpen(playlist.id)}
+          className="min-w-0 flex-1 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded"
+        >
+          <h3
+            className={`truncate text-sm font-semibold transition-colors ${
+              isSelected ? 'text-accent' : 'text-bone group-hover:text-accent'
+            }`}
+          >
+            {playlist.name}
+          </h3>
+          <p className="mt-0.5 truncate text-xs text-muted tabular-nums">{summary}</p>
+        </button>
 
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-0.5">
           <Button
             variant="ghost"
             size="icon-sm"

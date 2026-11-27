@@ -6,7 +6,7 @@ import { EmptyState } from '../components/EmptyState'
 import { PlaylistCard } from '../components/PlaylistCard'
 
 /**
- * Your Playlists overview grid with Create Playlist CTA and empty state.
+ * Curated playlists grid anchored by 2x2 cover collages.
  */
 export function PlaylistsView() {
   const {
@@ -20,14 +20,14 @@ export function PlaylistsView() {
   } = useMusic()
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-hairline pb-5">
         <div>
-          <h1 className="font-editorial text-2xl font-bold text-[#F5F2EC] sm:text-3xl">
-            Your Playlists
+          <h1 className="text-2xl font-bold tracking-tight text-bone sm:text-3xl">
+            Your playlists
           </h1>
-          <p className="mt-1 text-xs text-[#A8AAB5] sm:text-sm">
-            Organize tracks into personal sets saved automatically in your browser.
+          <p className="mt-1 text-xs text-muted sm:text-sm">
+            Personal track collections saved automatically in your browser.
           </p>
         </div>
 
@@ -40,8 +40,8 @@ export function PlaylistsView() {
       {playlists.length === 0 ? (
         <EmptyState
           icon={ListMusic}
-          title="Make room for a new mood."
-          description="You haven't created any playlists yet. Start one now and weave tracks from the Song Library."
+          title="No playlists yet"
+          description="Create a playlist to collect tracks from the catalogue and arrange their order."
           action={
             <Button variant="primary" size="md" onClick={openCreatePlaylistModal}>
               <Plus className="h-4 w-4" aria-hidden="true" />
@@ -50,13 +50,14 @@ export function PlaylistsView() {
           }
         />
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
           {playlists.map((playlist) => {
-            const { songCount, totalSeconds } = getPlaylistStats(playlist, songsById)
+            const { songs, songCount, totalSeconds } = getPlaylistStats(playlist, songsById)
             return (
               <PlaylistCard
                 key={playlist.id}
                 playlist={playlist}
+                songs={songs}
                 songCount={songCount}
                 totalSeconds={totalSeconds}
                 isSelected={playlist.id === selectedPlaylistId}
