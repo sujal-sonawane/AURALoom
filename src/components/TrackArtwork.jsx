@@ -1,89 +1,106 @@
-import { getArtworkConfig } from '../utils/artwork'
+import { useState } from 'react'
+import { Disc3 } from 'lucide-react'
 
 const SIZE_CLASSES = {
-  sm: 'h-10 w-10 rounded-lg',
-  md: 'h-12 w-12 rounded-xl',
-  lg: 'h-16 w-16 rounded-xl',
-  hero: 'h-24 w-24 sm:h-32 sm:w-32 rounded-2xl',
+  xs: 'h-9 w-9 rounded',
+  sm: 'h-11 w-11 rounded-md',
+  md: 'h-14 w-14 rounded-md',
+  lg: 'h-20 w-20 rounded-md',
+  square: 'w-full aspect-square rounded-lg',
+  hero: 'h-32 w-32 sm:h-44 sm:w-44 rounded-lg',
 }
 
-function LoomMotif({ motif, threadColor }) {
-  if (motif === 0) {
-    return (
-      <svg viewBox="0 0 64 64" className="absolute inset-0 h-full w-full opacity-55" aria-hidden="true">
-        <path
-          d="M-4 38 C14 18, 30 48, 48 26 S66 36, 70 28"
-          stroke={threadColor}
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          fill="none"
-        />
-        <path
-          d="M-4 48 C16 28, 32 56, 52 34 S68 42, 72 36"
-          stroke={threadColor}
-          strokeWidth="1.5"
-          strokeOpacity="0.6"
-          strokeLinecap="round"
-          fill="none"
-        />
-      </svg>
-    )
-  }
-
-  if (motif === 1) {
-    return (
-      <svg viewBox="0 0 64 64" className="absolute inset-0 h-full w-full opacity-55" aria-hidden="true">
-        <circle cx="32" cy="32" r="18" stroke={threadColor} strokeWidth="2" strokeOpacity="0.65" fill="none" />
-        <circle cx="32" cy="32" r="9" stroke={threadColor} strokeWidth="2" strokeOpacity="0.9" fill="none" />
-        <line x1="12" y1="52" x2="52" y2="12" stroke={threadColor} strokeWidth="1.5" strokeOpacity="0.45" />
-      </svg>
-    )
-  }
-
-  if (motif === 2) {
-    return (
-      <svg viewBox="0 0 64 64" className="absolute inset-0 h-full w-full opacity-55" aria-hidden="true">
-        <line x1="18" y1="44" x2="18" y2="26" stroke={threadColor} strokeWidth="3" strokeLinecap="round" />
-        <line x1="27" y1="48" x2="27" y2="18" stroke={threadColor} strokeWidth="3" strokeLinecap="round" />
-        <line x1="36" y1="42" x2="36" y2="22" stroke={threadColor} strokeWidth="3" strokeLinecap="round" />
-        <line x1="45" y1="46" x2="45" y2="30" stroke={threadColor} strokeWidth="3" strokeLinecap="round" />
-      </svg>
-    )
-  }
+/**
+ * Renders the local cover image for a track with a minimal sleeve fallback if unavailable.
+ */
+export function TrackArtwork({ song, size = 'sm', className = '', alt }) {
+  const [failedSrc, setFailedSrc] = useState(null)
+  const sizeClass = SIZE_CLASSES[size] || SIZE_CLASSES.sm
+  const src = song?.coverArt
+  const showImage = Boolean(src) && failedSrc !== src
 
   return (
-    <svg viewBox="0 0 64 64" className="absolute inset-0 h-full w-full opacity-55" aria-hidden="true">
-      <path d="M8 22 H56" stroke={threadColor} strokeWidth="1.5" strokeOpacity="0.5" />
-      <path d="M8 32 H56" stroke={threadColor} strokeWidth="2" strokeOpacity="0.8" />
-      <path d="M8 42 H56" stroke={threadColor} strokeWidth="1.5" strokeOpacity="0.5" />
-      <circle cx="24" cy="32" r="5" fill={threadColor} fillOpacity="0.7" />
-      <circle cx="42" cy="22" r="3.5" fill={threadColor} fillOpacity="0.6" />
-    </svg>
+    <div
+      className={`relative shrink-0 overflow-hidden bg-surface-raised border border-hairline select-none ${sizeClass} ${className}`}
+    >
+      {showImage ? (
+        <img
+          src={src}
+          alt={alt ?? (song ? `${song.title} cover art` : 'Release artwork')}
+          loading="lazy"
+          onError={() => setFailedSrc(src)}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        <div className="flex h-full w-full items-center justify-center bg-surface text-muted">
+          <Disc3 className="h-1/3 w-1/3" aria-hidden="true" />
+        </div>
+      )}
+    </div>
   )
 }
 
 /**
- * Original CSS gradient + loom-thread/waveform artwork block for songs, moods, and playlists.
+ * Builds a 2x2 cover collage from the first four tracks in a playlist.
+ * Updates live whenever songs are added, removed, or reordered.
  */
-export function TrackArtwork({ seed, size = 'md', className = '', label }) {
-  const config = getArtworkConfig(seed)
-  const sizeClass = SIZE_CLASSES[size] || SIZE_CLASSES.md
+export function PlaylistCollage({ songs = [], size = 'square', className = '' }) {
+  const sizeClass = SIZE_CLASSES[size] || SIZE_CLASSES.square
+  const coverSongs = songs.slice(0, 4)
+
+  if (coverSongs.length === 0) {
+    return (
+      <div
+        className={`relative flex shrink-0 items-center justify-center overflow-hidden bg-surface-raised border border-hairline ${sizeClass} ${className}`}
+        aria-hidden="true"
+      >
+        <div className="flex h-1/2 w-1/2 items-center justify-center rounded-full border border-hairline-strong">
+          <div className="h-2.5 w-2.5 rounded-full bg-accent/80" />
+        </div>
+      </div>
+    )
+  }
+
+  if (coverSongs.length === 1) {
+    return (
+      <TrackArtwork
+        song={coverSongs[0]}
+        size={size}
+        className={className}
+        alt={`${coverSongs[0].title} cover art`}
+      />
+    )
+  }
 
   return (
     <div
-      className={`relative shrink-0 overflow-hidden border border-[rgba(245,242,236,0.12)] select-none ${sizeClass} ${className}`}
-      style={{
-        backgroundColor: config.base,
-        backgroundImage: `linear-gradient(${config.angle}deg, ${config.top}55 0%, ${config.base} 52%, ${config.bottom} 100%)`,
-      }}
-      aria-hidden={label ? undefined : true}
+      className={`grid shrink-0 grid-cols-2 grid-rows-2 gap-[1px] overflow-hidden bg-ink border border-hairline ${sizeClass} ${className}`}
+      aria-label="Playlist cover collage"
     >
-      <LoomMotif motif={config.motif} threadColor={config.thread} />
-      {label && (
-        <span className="absolute bottom-2 left-2.5 right-2.5 truncate text-[11px] font-semibold tracking-wide text-[#F5F2EC]/90">
-          {label}
-        </span>
-      )}
+      {Array.from({ length: 4 }).map((_, index) => {
+        const track = coverSongs[index]
+        if (!track || !track.coverArt) {
+          return (
+            <div
+              key={`empty-cell-${index}`}
+              className="flex items-center justify-center bg-surface"
+              aria-hidden="true"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-bone/15" />
+            </div>
+          )
+        }
+
+        return (
+          <img
+            key={`${track.id}-${index}`}
+            src={track.coverArt}
+            alt=""
+            loading="lazy"
+            className="h-full w-full object-cover"
+          />
+        )
+      })}
     </div>
   )
 }

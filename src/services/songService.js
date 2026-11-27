@@ -24,8 +24,13 @@ export async function getSongs() {
       title: item.title.trim(),
       artist: item.artist.trim(),
       genre: item.genre.trim(),
-      duration: Number.isFinite(Number(item.duration)) && Number(item.duration) > 0
-        ? Math.floor(Number(item.duration))
-        : 0,
+      duration:
+        Number.isFinite(Number(item.duration)) && Number(item.duration) > 0
+          ? Math.floor(Number(item.duration))
+          : 0,
+      coverArt:
+        typeof item.coverArt === 'string' && item.coverArt.trim()
+          ? item.coverArt.trim()
+          : null,
     }))
 }
