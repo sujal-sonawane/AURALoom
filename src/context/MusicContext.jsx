@@ -38,7 +38,7 @@ function sanitizeStoredPlaylists(parsed) {
 }
 
 /**
- * Shared state provider for song catalogue, playlists, navigation, modals, and demo player.
+ * Shared state provider for song catalogue, playlists, navigation, modals, and preview player.
  */
 export function MusicProvider({ children }) {
   // Catalogue loading via Axios
@@ -96,7 +96,7 @@ export function MusicProvider({ children }) {
     sanitizeStoredPlaylists,
   )
 
-  // Library filters (declared before navigation callbacks that update them)
+  // Library filters
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedGenre, setSelectedGenre] = useState('All genres')
 
@@ -184,19 +184,19 @@ export function MusicProvider({ children }) {
 
   const addSongToPlaylist = useCallback(
     (playlistId, songId) => {
-      let added = false
+      const target = playlists.find((playlist) => playlist.id === playlistId)
+      if (!target || target.songIds.includes(songId)) {
+        return false
+      }
+
       setPlaylists((prev) =>
-        prev.map((playlist) => {
-          if (playlist.id !== playlistId || playlist.songIds.includes(songId)) {
-            return playlist
-          }
-          added = true
-          return addSongToPlaylistRecord(playlist, songId)
-        }),
+        prev.map((playlist) =>
+          playlist.id === playlistId ? addSongToPlaylistRecord(playlist, songId) : playlist,
+        ),
       )
-      return added
+      return true
     },
-    [setPlaylists],
+    [playlists, setPlaylists],
   )
 
   const removeSongFromPlaylist = useCallback(
@@ -237,21 +237,23 @@ export function MusicProvider({ children }) {
     [setPlaylists],
   )
 
-  // Simulated player state (separate from playlist persistence)
-  const [playback, setPlayback] = useState({
+  // Simulated preview player state (kept separate from playlist persistence)
+  const [playerState, setPlayerState] = useState({
     songId: null,
     isPlaying: false,
     elapsed: 0,
-  })
-  const [queueSource, setQueueSource] = useState({
-    type: 'library',
-    songIds: [],
-    label: 'Song Library',
+    queueSource: {
+      type: 'library',
+      songIds: [],
+      label: 'Catalogue',
+    },
   })
 
   const fallbackQueueIds = useMemo(() => songs.map((song) => song.id), [songs])
 
   const effectiveQueue = useMemo(() => {
+    const { queueSource } = playerState
+
     if (queueSource.type === 'playlist') {
       const targetPlaylist = playlists.find((item) => item.id === queueSource.playlistId)
       if (targetPlaylist && targetPlaylist.songIds.length > 0) {
@@ -266,52 +268,66 @@ export function MusicProvider({ children }) {
     if (validCustomIds.length > 0) {
       return {
         songIds: validCustomIds,
-        label: queueSource.label || 'Song Library',
+        label: queueSource.label || 'Catalogue',
       }
     }
 
     return {
       songIds: fallbackQueueIds,
-      label: 'Song Library',
+      label: 'Catalogue',
     }
-  }, [queueSource, playlists, songsById, fallbackQueueIds])
+  }, [playerState, playlists, songsById, fallbackQueueIds])
 
-  const currentSong = playback.songId ? songsById[playback.songId] || null : null
+  const currentSong = playerState.songId ? songsById[playerState.songId] || null : null
 
   const playSongFromLibrary = useCallback(
-    (songId, resultSongIds = null, label = 'Song Library') => {
+    (songId, resultSongIds = null, label = 'Catalogue') => {
       const queueIds =
         Array.isArray(resultSongIds) && resultSongIds.length > 0
           ? resultSongIds
           : fallbackQueueIds
 
-      setQueueSource({
-        type: 'library',
-        songIds: queueIds,
-        label,
-      })
+      setPlayerState((prev) => {
+        const isSameContext =
+          prev.queueSource.type === 'library' && prev.queueSource.label === label
 
-      setPlayback((prev) => {
-        if (prev.songId === songId) {
+        if (prev.songId === songId && isSameContext) {
           return { ...prev, isPlaying: !prev.isPlaying }
         }
-        return { songId, isPlaying: true, elapsed: 0 }
+
+        return {
+          songId,
+          isPlaying: true,
+          elapsed: prev.songId === songId ? prev.elapsed : 0,
+          queueSource: {
+            type: 'library',
+            songIds: queueIds,
+            label,
+          },
+        }
       })
     },
     [fallbackQueueIds],
   )
 
   const playSongFromPlaylist = useCallback((songId, playlistId) => {
-    setQueueSource({
-      type: 'playlist',
-      playlistId,
-    })
+    setPlayerState((prev) => {
+      const isSameContext =
+        prev.queueSource.type === 'playlist' && prev.queueSource.playlistId === playlistId
 
-    setPlayback((prev) => {
-      if (prev.songId === songId) {
+      if (prev.songId === songId && isSameContext) {
         return { ...prev, isPlaying: !prev.isPlaying }
       }
-      return { songId, isPlaying: true, elapsed: 0 }
+
+      return {
+        songId,
+        isPlaying: true,
+        elapsed: prev.songId === songId ? prev.elapsed : 0,
+        queueSource: {
+          type: 'playlist',
+          playlistId,
+        },
+      }
     })
   }, [])
 
@@ -319,25 +335,25 @@ export function MusicProvider({ children }) {
     const firstId = playlist?.songIds?.[0]
     if (!firstId) return
 
-    setQueueSource({
-      type: 'playlist',
-      playlistId: playlist.id,
-    })
-    setPlayback({
+    setPlayerState({
       songId: firstId,
       isPlaying: true,
       elapsed: 0,
+      queueSource: {
+        type: 'playlist',
+        playlistId: playlist.id,
+      },
     })
   }, [])
 
   const togglePlay = useCallback(() => {
-    setPlayback((prev) => {
+    setPlayerState((prev) => {
       if (prev.songId && songsById[prev.songId]) {
         return { ...prev, isPlaying: !prev.isPlaying }
       }
       const firstId = effectiveQueue.songIds[0]
       if (!firstId) return prev
-      return { songId: firstId, isPlaying: true, elapsed: 0 }
+      return { ...prev, songId: firstId, isPlaying: true, elapsed: 0 }
     })
   }, [songsById, effectiveQueue.songIds])
 
@@ -345,10 +361,11 @@ export function MusicProvider({ children }) {
     const queue = effectiveQueue.songIds
     if (queue.length === 0) return
 
-    setPlayback((prev) => {
+    setPlayerState((prev) => {
       const currentIndex = queue.indexOf(prev.songId)
       const nextIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % queue.length
       return {
+        ...prev,
         songId: queue[nextIndex],
         isPlaying: true,
         elapsed: 0,
@@ -360,11 +377,12 @@ export function MusicProvider({ children }) {
     const queue = effectiveQueue.songIds
     if (queue.length === 0) return
 
-    setPlayback((prev) => {
+    setPlayerState((prev) => {
       const currentIndex = queue.indexOf(prev.songId)
       const prevIndex =
         currentIndex === -1 ? 0 : (currentIndex - 1 + queue.length) % queue.length
       return {
+        ...prev,
         songId: queue[prevIndex],
         isPlaying: true,
         elapsed: 0,
@@ -373,13 +391,15 @@ export function MusicProvider({ children }) {
   }, [effectiveQueue.songIds])
 
   useEffect(() => {
-    if (!playback.isPlaying || !currentSong) return undefined
+    if (!playerState.isPlaying || !currentSong) return undefined
 
     const timer = window.setInterval(() => {
-      setPlayback((prev) => {
+      setPlayerState((prev) => {
         if (!prev.isPlaying || !prev.songId) return prev
         const activeSong = songsById[prev.songId]
-        if (!activeSong) return { songId: null, isPlaying: false, elapsed: 0 }
+        if (!activeSong) {
+          return { ...prev, songId: null, isPlaying: false, elapsed: 0 }
+        }
 
         const nextElapsed = prev.elapsed + 1
         if (nextElapsed < activeSong.duration) {
@@ -394,6 +414,7 @@ export function MusicProvider({ children }) {
         const currentIndex = queue.indexOf(prev.songId)
         const nextIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % queue.length
         return {
+          ...prev,
           songId: queue[nextIndex],
           isPlaying: true,
           elapsed: 0,
@@ -402,7 +423,7 @@ export function MusicProvider({ children }) {
     }, 1000)
 
     return () => window.clearInterval(timer)
-  }, [playback.isPlaying, currentSong, songsById, effectiveQueue.songIds])
+  }, [playerState.isPlaying, currentSong, songsById, effectiveQueue.songIds])
 
   // Modals state
   const [playlistModal, setPlaylistModal] = useState({
@@ -452,9 +473,10 @@ export function MusicProvider({ children }) {
     moveSongUp,
     moveSongDown,
     currentSong,
-    currentSongId: playback.songId,
-    isPlaying: playback.isPlaying,
-    elapsedSeconds: playback.elapsed,
+    currentSongId: playerState.songId,
+    isPlaying: playerState.isPlaying,
+    elapsedSeconds: playerState.elapsed,
+    queueSource: playerState.queueSource,
     hasQueue: effectiveQueue.songIds.length > 0,
     queueLabel: effectiveQueue.label,
     playSongFromLibrary,
