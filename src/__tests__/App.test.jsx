@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import axios from 'axios'
 import App from '../App'
@@ -14,7 +14,7 @@ const MOCK_SONGS = [
     artist: 'Mira Sol',
     genre: 'Indie Pop',
     duration: 214,
-    coverArt: '/artwork/s01.jpg',
+    coverArt: '/artwork/s01.webp',
   },
   {
     id: 's02',
@@ -22,7 +22,7 @@ const MOCK_SONGS = [
     artist: 'The Paper Satellites',
     genre: 'Electronic',
     duration: 188,
-    coverArt: '/artwork/s02.jpg',
+    coverArt: '/artwork/s02.webp',
   },
   {
     id: 's03',
@@ -30,7 +30,7 @@ const MOCK_SONGS = [
     artist: 'Kairo Vale',
     genre: 'Synthwave',
     duration: 241,
-    coverArt: '/artwork/s03.jpg',
+    coverArt: '/artwork/s03.webp',
   },
   {
     id: 's09',
@@ -38,7 +38,7 @@ const MOCK_SONGS = [
     artist: 'Sora Fields',
     genre: 'Jazz',
     duration: 248,
-    coverArt: '/artwork/s09.jpg',
+    coverArt: '/artwork/s09.webp',
   },
   {
     id: 's10',
@@ -46,7 +46,7 @@ const MOCK_SONGS = [
     artist: 'Luma Coast',
     genre: 'Lo-fi',
     duration: 162,
-    coverArt: '/artwork/s10.jpg',
+    coverArt: '/artwork/s10.webp',
   },
 ]
 
@@ -82,7 +82,7 @@ describe('AURALoom Music Playlist Manager', () => {
     expect(axios.get).toHaveBeenCalledWith('/songs.json')
     expect(screen.getByAltText('Blue Hour Taxi cover art')).toHaveAttribute(
       'src',
-      '/artwork/s03.jpg',
+      '/artwork/s03.webp',
     )
   })
 
@@ -166,9 +166,14 @@ describe('AURALoom Music Playlist Manager', () => {
     await user.click(within(addDialog2).getByRole('button', { name: /Late Hours/i }))
     await user.click(within(addDialog2).getByRole('button', { name: 'Done' }))
 
-    // Open Late Hours detail view -> 2x2 collage + stats + reordering
+    // Open Late Hours detail view -> 2x2 collage + stats + reordering + collage fallback on image error
     await user.click(within(sidebar).getByRole('button', { name: /Late Hours/i }))
-    expect(within(main).getByLabelText('Playlist cover collage')).toBeInTheDocument()
+    const collage = within(main).getByLabelText('Playlist cover collage')
+    expect(collage).toBeInTheDocument()
+    const collageImgs = collage.querySelectorAll('img')
+    expect(collageImgs.length).toBe(2)
+    fireEvent.error(collageImgs[0])
+    expect(collage.querySelectorAll('img').length).toBe(1)
     expect(within(main).getByText('2 songs · 8 min')).toBeInTheDocument()
 
     expect(
@@ -301,5 +306,41 @@ describe('AURALoom Music Playlist Manager', () => {
     // Clicking the same song again in the SAME context (Catalogue) pauses it
     await user.click(within(main).getByRole('button', { name: 'Pause Afterglow Avenue' }))
     expect(within(playerBar).getByRole('button', { name: 'Play' })).toBeInTheDocument()
+  })
+
+  it('keeps Listen featured action context-aware and enforces 50-character input maxLength', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await screen.findByText('Blue Hour Taxi')
+
+    // Verify modal maxLength matches 50-char validation rule
+    const sidebar = screen.getByRole('complementary', { name: 'Primary navigation' })
+    await user.click(within(sidebar).getByRole('button', { name: 'Create playlist' }))
+    const createDialog = screen.getByRole('dialog')
+    const nameInput = within(createDialog).getByLabelText('Playlist name')
+    expect(nameInput).toHaveAttribute('maxLength', '50')
+    await user.click(within(createDialog).getByRole('button', { name: 'Cancel' }))
+
+    // Add featured song (Blue Hour Taxi) to a new playlist and play it from that playlist
+    const main = screen.getByRole('main')
+    await user.click(within(main).getByRole('button', { name: 'Add Blue Hour Taxi to playlist' }))
+    const addDialog = screen.getByRole('dialog')
+    await user.type(within(addDialog).getByLabelText('Create playlist'), 'Night Drive')
+    await user.click(within(addDialog).getByRole('button', { name: 'Create' }))
+
+    await user.click(within(sidebar).getByRole('button', { name: /Night Drive/i }))
+    await user.click(within(main).getByRole('button', { name: 'Play Blue Hour Taxi' }))
+
+    // Switch back to Listen: featured button must read "Listen now" (not "Pause featured")
+    // because playback is currently in the "Night Drive" queue, not "Catalogue"
+    await user.click(within(sidebar).getByRole('button', { name: 'Listen' }))
+    const listenBtn = within(main).getByRole('button', { name: 'Listen now' })
+    expect(listenBtn).toBeInTheDocument()
+
+    // Clicking "Listen now" switches queueSource to Catalogue without pausing
+    await user.click(listenBtn)
+    const playerBar = screen.getByRole('contentinfo', { name: 'Now Playing' })
+    expect(within(playerBar).getByText('Catalogue')).toBeInTheDocument()
+    expect(within(main).getByRole('button', { name: 'Pause featured' })).toBeInTheDocument()
   })
 })

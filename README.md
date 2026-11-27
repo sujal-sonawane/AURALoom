@@ -2,7 +2,7 @@
 
 > **Independent sound. Carefully selected.**
 
-AURALoom is an editorial music catalogue and playlist manager built with **React**, **Tailwind CSS**, **Axios**, and **`localStorage`**. Browse releases with distinct cover artwork, search and filter the catalogue, curate playlists with 2×2 cover collages, reorder tracks, and preview tracks using a simulated player.
+AURALoom is an editorial music catalogue and playlist manager built with **React**, **Tailwind CSS**, **Axios**, and **`localStorage`**. Browse releases with distinct label artwork, search and filter the catalogue, curate playlists with 2×2 cover collages, reorder tracks, and preview tracks using a simulated player.
 
 ## Features
 
@@ -24,10 +24,9 @@ AURALoom is an editorial music catalogue and playlist manager built with **React
 
 ## Local Artwork Assets (`public/artwork/`)
 
-Each track in `public/songs.json` references a local `coverArt` path served from `public/artwork/`:
-- `s01.jpg`–`s12.jpg`: distinct square single cover images stored locally.
-- `s13.svg`–`s14.svg`: bespoke local textured SVG cover artworks crafted for the remaining two entries after hitting image-generation quota limits.
-- Playlist covers dynamically render a 2×2 collage from the first four tracks' `coverArt` images (updating automatically on add, remove, or reorder).
+Each track in `public/songs.json` references a unified `640×640` WebP single cover (`55–90 KB` each, `~1.06 MB` total across all 14 tracks) under `public/artwork/`:
+- Styled as one cohesive AURALoom record-label sleeve family (`AL—01` through `AL—14`) with unified warm 35mm film grading, subtle inset frame, and understated catalog typography.
+- Playlist covers dynamically render a 2×2 collage from the first four tracks' `coverArt` images (with per-cell fallback handling if an image fails to load).
 
 ## How to Run Locally
 
@@ -55,14 +54,23 @@ npm run build
 - **Context-Aware Queue Playback**: Switching a playing track from a playlist queue to the catalogue queue updates `queueSource` cleanly without accidentally pausing playback; clicking the same track again in the same queue context toggles pause.
 - **Pure State Updates**: `addSongToPlaylist` and all helpers in `src/utils/playlistUtils.js` perform pure, immutable operations without mutating variables inside React state updaters.
 
-## Simulated Player Limitation & Future Improvements
+## Assumptions and trade-offs
 
-- **Preview-Only Player**: `public/songs.json` contains metadata and local artwork only (no audio stream URLs). `PlayerBar` advances a 1-second timer to simulate playback progress and queue navigation and is labeled `Preview mode`.
-- **Next Improvements**: Connect `PlayerBar` to HTML5 `<audio>` preview URLs with scrubbing/volume controls, add optional drag-and-drop track reordering, add undo toasts after song removal, and replace `localStorage` with backend API sync.
+- **Mock Catalogue (`public/songs.json`)**: The 14-track catalogue is static mock data fetched via Axios from `public/songs.json` to satisfy the client-only assignment scope.
+- **Simulated Playback (`Preview mode`)**: No audio files, streaming URLs, or backend media services are included. `PlayerBar` uses a 1-second JavaScript interval timer to simulate track progress and queue advancement.
+- **Browser-Local Persistence**: Playlists are saved solely in browser `localStorage` (`auraloom:playlists:v1`) and do not sync across devices, browsers, or user accounts.
+- **Button-Based Reordering**: Accessible **Move up** and **Move down** controls (with disabled boundary states) were chosen over drag-and-drop so reordering works consistently across keyboard, desktop, and mobile touch devices.
+
+## What I Would Improve Next
+
+- **Real Audio Integration**: Connect `PlayerBar` to HTML5 `<audio>` preview URLs with interactive scrubbing and volume controls.
+- **Drag-and-Drop Reordering**: Add optional pointer drag-and-drop alongside the existing Move up / Move down controls.
+- **Undo Notifications**: Show a brief toast with an Undo action after song removal or playlist deletion.
+- **Backend API Sync**: Replace `localStorage` with authenticated server persistence and shareable playlist links.
 
 ## Repository & Deployment
 
-- **GitHub Repository**: Local Git history only (`origin` remote not configured).
+- **GitHub Repository**: Local Git history only (`origin` remote not configured yet).
 - **Live Deployment**: Not deployed yet. Push to GitHub and deploy `dist/` on Vercel or Netlify (`npm run build`, output directory `dist`).
 
-See [CODE_WALKTHROUGH.md](./CODE_WALKTHROUGH.md) for review-call notes.
+See [CODE_WALKTHROUGH.md](./CODE_WALKTHROUGH.md) for technical review-call notes.
